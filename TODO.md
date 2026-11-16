@@ -122,14 +122,6 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   `verdict`). spiritwright's and moonlit_burrow's `tools/checks/check_module.gd`
   extend it and keep their catalog and builders (moonlit_burrow's change is
   uncommitted: that folder has no git repository yet).
-- [ ] **Seed sweeps and play bots** → `testing/seed_sweep.gd`. A scripted
-  player run over many seeds with a summary, and same-seed replay compared:
-  definitely_not_a_mimic, one_more_upgrade, tiny_gods (`sim_check.gd`),
-  moonlit_burrow (`balance_bot.gd`, `campaign_bot.gd`), dreamspire
-  (`scratch/bot.gd`).
-- [ ] **Build smoke test** → `testing/smoke.gd`. Boot past the title, run a
-  moment, exit with a code: bound_god (`--smoke` in the release build),
-  dreamspire (`scratch/smoke.gd`), dawn_kingdom.
 
 ## In two or more games, but probably not generic
 
@@ -178,6 +170,15 @@ Listed so they are not rediscovered; lift only if a shared core appears.
   the_last_hearth's are {key, args} with a cap, validation and whole-number
   restore. Sharing one would change bound_god's save format (a migration)
   to save about 20 lines.
+- **Seed sweeps and play bots**: read 2026-11-17. The shared idea is one
+  comparison (play a seed twice, compare); the rest is each game's scripted
+  players and report (one_more_upgrade's worker-thread jobs, tiny_gods'
+  milestones, definitely_not_a_mimic's strategy table). A helper would save
+  nothing; `testing/check_runner.gd` already runs the verdicts.
+- **Build smoke test**: only bound_god has one (`--smoke` in the release
+  build: boot, raise a world, save, reload, compare, quit). dreamspire's
+  `tools/scratch/smoke.gd` is a one-off scenario probe and dawn_kingdom's
+  "smoke" is chimney smoke. One game: not eligible yet.
 - **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
   A few lines each.
 - **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
