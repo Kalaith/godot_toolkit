@@ -317,6 +317,12 @@ notice line, more for a stack), drops the oldest first, fades each over its
 last `fade_seconds`, can ease them in (`enter_seconds`, `enter_offset`), and
 frees them when done. Time runs in `_process`; `step(delta)` drives it in checks.
 
+**`credits_page.gd`**: a ready credits and licences page for games without
+their own: `CreditsPage.open(host, ui, lines, words)` shows the game's name
+and version, its lines, any `notices` ([title, text]), then Godot's licence
+and third-party notice in a scrolling view; Back or Esc closes it and gives
+focus back.
+
 **`engine_notices.gd`**: the licence text a shipped build owes, read from
 `Engine` so it matches the build: `licence()`, `third_party()` (components,
 files, holders, then each licence's text), per-component `component_summary`

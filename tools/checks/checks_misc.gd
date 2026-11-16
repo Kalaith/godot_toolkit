@@ -6,6 +6,7 @@ const Levels = preload("res://addons/hatchery/audio/levels.gd")
 const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
 const CueGate = preload("res://addons/hatchery/audio/cue_gate.gd")
 const CheckModule = preload("res://addons/hatchery/testing/check_module.gd")
+const CreditsPage = preload("res://addons/hatchery/ui/credits_page.gd")
 const Shapes = preload("res://addons/hatchery/draw/shapes.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
@@ -272,3 +273,22 @@ func check_check_module_gathers_one_verdict():
 		Expect.equal(failed, "first; second  (got 3)", "failures are gathered with their detail"),
 		Expect.equal(module.verdict(), "", "a verdict starts the next scenario clean"),
 	])
+
+
+func check_credits_page_carries_the_engine_notices():
+	var host := Control.new()
+	var page: Control = CreditsPage.open(host, null, ["Design: someone"] as Array[String], func(key: String, english: String) -> String: return "Done" if key == "credits_back" else english)
+	page.notices = [["A font", "Its licence."]]
+	page._ready()
+	var shown: String = page.licence_view.text
+	var closed: Array[bool] = [false]
+	page.closed.connect(func() -> void: closed[0] = true)
+	page.close()
+	var result: String = Expect.all([
+		Expect.truthy(page.get_parent() == host, "the page opens over its host"),
+		Expect.equal(page.back_button.text, "Done", "words go through the text callable"),
+		Expect.truthy(shown.contains("A FONT") and shown.contains("GODOT ENGINE") and shown.contains("THIRD-PARTY COMPONENTS"), "the game's notices come first, then the engine's"),
+		Expect.truthy(closed[0] and page.is_queued_for_deletion(), "closing reports and frees the page"),
+	])
+	host.free()
+	return result
