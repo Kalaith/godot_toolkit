@@ -91,15 +91,14 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   `helper.gd` and `abbey_procession.gd`; either could take `block_rect` and
   `route` when next reworked. The `AStar3D` users (bound_god, dawn_kingdom)
   stay as they are.
-- [ ] **Chronicle** → `core/chronicle.gd`. History as a label key plus
-  arguments and a cause, never prose: bound_god, the_last_hearth
-  (`sim/chronicle.gd`). Journals in tiny_gods, dreamspire and spiritwright
-  are screens over game content and stay.
-- [ ] **Session and launch options** → `core/launch_args.gd`. What the title
-  hands the main scene, and `--name=value` user arguments read once:
-  bound_god, dreamspire (`session.user_arg`), the_last_hearth, dawn_kingdom
-  (`session.gd`); the arguments are also read by hand in
-  definitely_not_a_mimic, one_more_upgrade, tiny_gods and dead_end_town.
+- [x] **Launch options** → `settings/launch_args.gd` (`value`, `int_value`,
+  `has`). definitely_not_a_mimic, tiny_gods and one_more_upgrade (`--seed=`,
+  `--no-save`), dead_end_town (`--no-save`), dreamspire (`session.user_arg`)
+  and bound_god (`--smoke`, `--promo-background`) read through it. Left:
+  bound_god's `capture.request` (fills only the keys given) and the many
+  `tools/` and `tools/scratch/` probes. The "what the title hands the main
+  scene" half of this item is each game's own `session.gd` state, not a
+  mechanism.
 
 ### Storage
 
@@ -168,6 +167,12 @@ Listed so they are not rediscovered; lift only if a shared core appears.
   would risk saves for little gain. Game note: dead_end_town's
   `save_slots.summary` reads raw JSON, so a torn main file shows
   "unreadable" even when its `.bak` would load.
+- **Chronicle**: bound_god and the_last_hearth, read side by side on
+  2026-11-17. Same idea, different shape: bound_god's entries are {kind,
+  place, args, cause, agents, known} with no cap or validation;
+  the_last_hearth's are {key, args} with a cap, validation and whole-number
+  restore. Sharing one would change bound_god's save format (a migration)
+  to save about 20 lines.
 - **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
   A few lines each.
 - **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
