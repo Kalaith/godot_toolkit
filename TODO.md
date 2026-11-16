@@ -69,9 +69,11 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   (`audio_cue_gate.gd`, in milliseconds) and one_more_upgrade
   (`sound_gate.gd`, which keeps its event table and pitch) limit through it;
   one_more_upgrade's audio check gives identical starts and drops.
-- [ ] **Music player** → `audio/music_player.gd`. One track at a time on the
-  Music bus, crossfaded on change: dreamspire, one_more_upgrade
-  (`music_player.gd`), bound_god (`music_director.gd`).
+- [x] **Music player** → `audio/music_player.gd`. one_more_upgrade (menu
+  and fight loops, fatigue layer) and dreamspire (composed songs, still
+  written on its worker thread) crossfade through it. bound_god's
+  `music_director.gd` is a generative score (notes over a drone chosen by
+  mood), not a song player, so it stays.
 
 ### Simulation
 
