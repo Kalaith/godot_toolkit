@@ -5,6 +5,7 @@ const JsonSave = preload("res://addons/hatchery/storage/json_save.gd")
 const SlotStore = preload("res://addons/hatchery/storage/slot_store.gd")
 const AtomicFile = preload("res://addons/hatchery/storage/atomic_file.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const Migrations = preload("res://addons/hatchery/storage/migrations.gd")
 
 
 func _store(name: String, version: int = 2) -> JsonSave:
@@ -154,3 +155,31 @@ func check_atomic_write_reads_back():
 	var error: String = AtomicFile.write(path, PackedByteArray([7, 8, 9]))
 	var found: Dictionary = AtomicFile.read_with_backup(path, func(bytes: PackedByteArray) -> bool: return bytes.size() == 3)
 	return Expect.all([Expect.equal(error, "", "write"), Expect.falsy(found.from_backup, "read the main file")])
+
+
+func check_migrations_run_step_by_step():
+	var steps: Dictionary = {
+		1: func(data: Dictionary) -> Variant:
+			data["coins"] = 0
+			return data,
+		2: func(data: Dictionary) -> Variant:
+			if not data.has("name"):
+				return null
+			data["name"] = String(data.name).to_upper()
+			data["v"] = 4
+			return data,
+		4: func(data: Dictionary) -> Variant:
+			return {} if int(data.coins) < 0 else data,
+	}
+	var valid := func(data: Dictionary) -> bool: return int(data.get("v", 0)) == 5
+	var full: Dictionary = Migrations.run({"v": 1, "name": "ann"}, steps, 5, "v")
+	var partial: Dictionary = Migrations.run({"v": 1}, steps, 5, "v")
+	var broken: Dictionary = Migrations.run({"v": 4, "coins": -1, "name": "x"}, steps, 5, "v")
+	var rejected: Dictionary = Migrations.run({"v": 1}, steps, 5, "v", valid)
+	var current: Dictionary = Migrations.run({"v": 5, "name": "kept"}, steps, 5, "v", valid)
+	return Expect.all([
+		Expect.truthy(full.v == 5 and full.coins == 0 and full.name == "ANN", "every step runs in turn; a step can jump several schemas"),
+		Expect.truthy(partial.v == 2 and partial.coins == 0, "a step that does not apply stops the run where it got"),
+		Expect.truthy(broken.is_empty(), "a step that cannot upgrade fails the whole save"),
+		Expect.truthy(rejected.is_empty() and current.name == "kept", "the result is validated; a current save passes through"),
+	])

@@ -155,6 +155,12 @@ world saves), staged so a failure leaves the previous save whole. Files added
 after older saves were written go in `optional`: absent ones are skipped,
 damaged ones still fail the read.
 
+**`migrations.gd`**: the step runner for old saves. `Migrations.run(data,
+steps, current, key, valid)` calls `steps[schema]` from the save's schema up
+to `current`; a step returns the upgraded save (the schema moves on unless
+the step set it further), `{}` to fail it, or null to stop where it got.
+`valid` then accepts or rejects the result. Pass it as `JsonSave.migrate`.
+
 ## input
 
 **`key_bindings.gd`** and **`pad_bindings.gd`** are the two games' binding
