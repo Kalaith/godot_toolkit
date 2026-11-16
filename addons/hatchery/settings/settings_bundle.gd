@@ -36,6 +36,8 @@ var text: Callable = Callable()
 var slider_text: Callable = Callable()
 ## Called after every apply, for the game's own reactions.
 var after_apply: Callable = Callable()
+## The page to build: SettingsPanel or a game's script extending it.
+var page_script: Script = SettingsPanel
 
 
 func _init(defaults: Dictionary, scene_tree: SceneTree, buses: Dictionary = {}, path: String = "user://settings.json") -> void:
@@ -80,7 +82,7 @@ func ui_scale() -> float:
 func make_page(ui: UiKit = null) -> SettingsPanel:
 	if not Display.is_headless() and store.values.has(engine.fullscreen_key):
 		store.values[engine.fullscreen_key] = Display.is_fullscreen()
-	var page := SettingsPanel.new()
+	var page: SettingsPanel = page_script.new()
 	page.store = store
 	page.ui = ui if ui != null else UiKit.new()
 	page.sections = sections
