@@ -56,14 +56,15 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### Audio
 
-- [ ] **Cue bank** → `audio/cue_bank.gd` (built). auto_resolved,
-  definitely_not_a_mimic and the_last_hearth now name their cues once with
-  level and cooldown. Not yet moved, each for a reason found on reading:
-  tiny_gods plays the same sounds at different levels from two paths (named
-  UI cues at -6/0.08 s and events at their own), so a table would change
-  its mix; one_more_upgrade already has a data-driven bank with its own
-  gate (see the next item); bound_god, small_following, dreamspire and
-  moonlit_burrow (no git repo yet) are larger directors still to read.
+- [x] **Cue bank** → `audio/cue_bank.gd`. auto_resolved,
+  definitely_not_a_mimic, the_last_hearth and dreamspire name their cues
+  once with level and cooldown. Left, each for a reason found on reading:
+  tiny_gods plays the same sounds at different levels from two paths, so a
+  table would change its mix; one_more_upgrade has a data-driven bank with
+  its own gate (next item); bound_god's cues are mostly unlimited with a
+  level set by the moment (thunder by distance) and captions; small_following
+  plays its own audio files through dedicated per-channel players;
+  moonlit_burrow has no git repo yet.
 - [ ] **Event-to-cue gate** → part of the cue bank. Simulation events played
   once each and kept from clustering: dawn_kingdom (`audio_cue_gate.gd`,
   `audio_cue_selection.gd`), one_more_upgrade (`sound_gate.gd`).
