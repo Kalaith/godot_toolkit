@@ -118,9 +118,10 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   `--details` step; small_following's and spiritwright's recaptures matched
   the committed images (spiritwright's new-game shot now shows the focused
   Keep it). one_more_upgrade's already runs on `CaptureRunner`.
-- [ ] **Check module base** → `testing/check_module.gd`. The catalog loaded
-  once and assertions gathered into one verdict per scenario: moonlit_burrow,
-  spiritwright (`tools/checks/check_module.gd`).
+- [x] **Check module base** → `testing/check_module.gd` (`_check`,
+  `verdict`). spiritwright's and moonlit_burrow's `tools/checks/check_module.gd`
+  extend it and keep their catalog and builders (moonlit_burrow's change is
+  uncommitted: that folder has no git repository yet).
 - [ ] **Seed sweeps and play bots** → `testing/seed_sweep.gd`. A scripted
   player run over many seeds with a summary, and same-seed replay compared:
   definitely_not_a_mimic, one_more_upgrade, tiny_gods (`sim_check.gd`),
