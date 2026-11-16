@@ -221,6 +221,12 @@ stream, db, cooldown)` once where the sounds are made, then `cue(name,
 pitch, db_offset)` wherever the moment happens; a cooldown above 0 keeps a
 cue from stacking. `play`/`play_limited` still work for one-offs.
 
+**`cue_gate.gd`**: keeps sound cues from piling up when the simulation
+reports a burst: `admit(cue)` allows `per_cue` starts per `cue_window` (or a
+cue's own entry in `caps`) and `total` starts of anything per
+`total_window`, dropping extras; `once(event_id)` plays a re-reported event
+only the first time. No nodes: the owner advances `clock` or passes `now`.
+
 ## fx
 
 **`shake.gd`**: trauma-based screen shake. Hits `add` trauma, it drains each

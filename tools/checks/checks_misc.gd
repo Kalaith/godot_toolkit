@@ -4,6 +4,7 @@ extends RefCounted
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const Levels = preload("res://addons/hatchery/audio/levels.gd")
 const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
+const CueGate = preload("res://addons/hatchery/audio/cue_gate.gd")
 const Shapes = preload("res://addons/hatchery/draw/shapes.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
@@ -233,3 +234,27 @@ func check_cue_bank_plays_named_cues_at_their_levels():
 	])
 	bank.free()
 	return result
+
+
+func check_cue_gate_limits_bursts_and_repeats():
+	var gate := CueGate.new()
+	gate.per_cue = 2
+	gate.cue_window = 1.0
+	gate.total = 3
+	gate.total_window = 0.5
+	gate.caps = {"boom": 1}
+	var hits: Array[bool] = [gate.admit("hit"), gate.admit("hit"), gate.admit("hit")]
+	var boom_first: bool = gate.admit("boom")
+	gate.advance(0.6)
+	var boom_again: bool = gate.admit("boom")
+	var hit_after_total: bool = gate.admit("hit")
+	gate.advance(0.5)
+	var hit_later: bool = gate.admit("hit")
+	return Expect.all([
+		Expect.equal(hits, [true, true, false] as Array[bool], "a cue starts at most per_cue times a window"),
+		Expect.truthy(boom_first and not boom_again, "a cue's own cap overrides per_cue"),
+		Expect.truthy(not hit_after_total and hit_later, "the per-cue window still holds after the total frees up"),
+		Expect.equal(gate.started.hit, 3, "starts are counted"),
+		Expect.truthy(gate.once("e1") and not gate.once("e1") and not gate.once(""), "an event plays once"),
+		Expect.truthy(gate.admit("boom", 10.0) and not gate.admit("boom", 10.5) and gate.admit("boom", 11.0), "an owner's own clock can drive it"),
+	])
