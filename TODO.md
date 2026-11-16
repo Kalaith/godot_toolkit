@@ -50,8 +50,9 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 - [x] **Floating text** → `fx/float_text.gd`. spiritwright (`battle_view`),
   the_last_hearth (`battle_stage`) and tiny_gods (`island_view`) now use it.
-  one_more_upgrade and dreamspire were only keyword matches; check them
-  when their battle code is next touched.
+  Checked and left: one_more_upgrade's numbers are one kind in a mixed
+  effect list (sparks, rings, goo) sharing life and velocity; dreamspire's
+  tower is 3D and draws no floating strings.
 
 ### Audio
 
