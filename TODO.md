@@ -21,14 +21,6 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
   dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
   The safest lift on this list. Done: all seven now mount the toolkit's.
-- [ ] **Title menu shell** → `ui/title_menu.gd`. 10 games have a
-  `title_screen.gd` (37 to 532 lines): auto_resolved, bound_god, dawn_kingdom,
-  dreamspire, moonlit_burrow, personal_best, small_following, spiritwright,
-  the_enchanters_ledger, the_last_hearth. The shared parts are Continue / New
-  / Settings / Quit (Quit hidden on the web), the version line (bound_god,
-  dreamspire, the_last_hearth; one_more_upgrade in its credits), and broken
-  data shown instead of starting (bound_god, dreamspire, the_last_hearth,
-  the_enchanters_ledger). Art, pitch text and seed entry stay with the game.
 - [ ] **Ask-first confirmation** → `ui/confirm.gd`. "A new game would discard
   this save" and similar: small_following, spiritwright, dreamspire,
   moonlit_burrow (start over, rehome, heirloom, rebirth),
@@ -143,6 +135,17 @@ Listed so they are not rediscovered; lift only if a shared core appears.
 - **Weather**: bound_god (spells by season), dreamspire (by day number);
   falling-particle views in bound_god and spiritwright. `Det.weighted_key`
   already covers the shared roll.
+- **Title menu shell**: read side by side on 2026-11-16. The ten
+  `title_screen.gd` files share intent (Continue / New / Settings / Quit)
+  but not shape: seed rows (bound_god, the_last_hearth), a naming flow
+  (dreamspire), a slot picker (moonlit_burrow), a level list
+  (small_following), a help page (the_enchanters_ledger), and four style
+  systems. The common pieces are already one-liners (`Display.can_quit()`,
+  the version from `ProjectSettings`) or are their own items (ask-first
+  confirmation, credits page). bound_god and dreamspire now hide Quit on the
+  web like the rest. The broken-data list in bound_god, dreamspire and
+  the_last_hearth is a dozen lines of each game's own style; lift it only
+  if the games move to `UiKit`.
 - **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
   A few lines each.
 - **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
