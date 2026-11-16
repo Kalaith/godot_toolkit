@@ -112,10 +112,12 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### Testing
 
-- [ ] **Title capture** → `testing/` helper on `CaptureRunner`. Nine games
-  keep their own `tools/capture_title.gd`, all slightly different:
-  auto_resolved, bound_god, dawn_kingdom, dreamspire, one_more_upgrade,
-  personal_best, small_following, spiritwright, the_last_hearth.
+- [x] **Title capture** → `testing/title_capture.gd`. auto_resolved,
+  bound_god, dawn_kingdom, dreamspire, personal_best, small_following,
+  spiritwright and the_last_hearth keep only size, label and their
+  `--details` step; small_following's and spiritwright's recaptures matched
+  the committed images (spiritwright's new-game shot now shows the focused
+  Keep it). one_more_upgrade's already runs on `CaptureRunner`.
 - [ ] **Check module base** → `testing/check_module.gd`. The catalog loaded
   once and assertions gathered into one verdict per scenario: moonlit_burrow,
   spiritwright (`tools/checks/check_module.gd`).
