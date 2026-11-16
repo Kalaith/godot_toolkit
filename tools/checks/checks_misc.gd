@@ -13,6 +13,7 @@ const Focus = preload("res://addons/hatchery/ui/focus.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
+const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 
 
 func check_synth_is_seeded_and_loops():
@@ -117,4 +118,41 @@ func check_title_backdrop_layers():
 		Expect.truthy(shade.fill_from == Vector2(1, 0) and shade.gradient.colors[0].a > shade.gradient.colors[3].a, "a right-side menu shades from the right"),
 	])
 	host.free()
+	return result
+
+
+func check_confirm_asks_then_keeps_or_goes_ahead():
+	var box := Confirm.new()
+	var opener := Button.new()
+	box.setup(Label.new(), Button.new(), Button.new())
+	var events: Array[String] = []
+	box.confirmed.connect(func() -> void: events.append("yes"))
+	box.kept.connect(func() -> void: events.append("kept"))
+	var hidden_at_start: bool = not box.is_asking()
+	box.ask(opener)
+	var asking: bool = box.is_asking()
+	box.keep_button.pressed.emit()
+	var kept_hides: bool = not box.is_asking()
+	box.ask(opener)
+	box.yes_button.pressed.emit()
+	var armed := Button.new()
+	armed.text = "Refund"
+	var refunds: Array[int] = [0]
+	Confirm.press_twice(armed, "Sure?", func() -> void: refunds[0] += 1)
+	armed.pressed.emit()
+	var first: String = armed.text
+	armed.focus_exited.emit()
+	var after_leaving: String = armed.text
+	armed.pressed.emit()
+	armed.pressed.emit()
+	var result: String = Expect.all([
+		Expect.truthy(hidden_at_start and asking and kept_hides, "the box hides until asked and hides again when kept"),
+		Expect.equal(box.get_child_count(), 3, "prompt and both buttons"),
+		Expect.equal(events, ["kept", "yes"] as Array[String], "keeping and going ahead each report once"),
+		Expect.truthy(first == "Sure?" and after_leaving == "Refund", "the first press asks; leaving disarms"),
+		Expect.truthy(refunds[0] == 1 and armed.text == "Refund", "the second press goes ahead once and the words return"),
+	])
+	box.free()
+	opener.free()
+	armed.free()
 	return result

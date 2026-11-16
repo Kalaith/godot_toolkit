@@ -251,6 +251,14 @@ page, or null when one is already open).
 title art over the whole screen, cover-scaled and click-through, with a dark
 gradient only on the menu side. Seven games carried the same copy.
 
+**`confirm.gd`**: asking first before something is lost. As a box,
+`setup(prompt, yes, keep)` takes controls the game has styled, `ask(opener)`
+shows it with the safe choice focused and in view, and keeping (or Esc / B)
+hides it and hands focus back to the opener; `confirmed` and `kept` report the
+choice. `Confirm.press_twice(button, armed_text, on_confirm)` is the
+press-again form: the first press changes the words, focus leaving puts them
+back.
+
 ## draw
 
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and
