@@ -350,6 +350,11 @@ outside the runner. **`parse_runner.gd`**: loads every script under the folders
 a game lists (`folders()`), so a parse error fails even where nothing runs the
 script yet; a game's `tools/parse_all.gd` is four lines.
 
+**`title_capture.gd`**: the focused startup-screen capture eight games kept
+as `tools/capture_title.gd`. Extend it and override `window_size()`,
+`label()` and, for `-- --details`, `details()` (use `main`, `seconds()` and
+`shot(name)`). Exits 1 when a shot fails to save.
+
 ## publishing
 
 `publishing/Publisher.ps1` merges the three games' publishers. `publish.json`
