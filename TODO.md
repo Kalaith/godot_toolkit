@@ -65,9 +65,10 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   level set by the moment (thunder by distance) and captions; small_following
   plays its own audio files through dedicated per-channel players;
   moonlit_burrow has no git repo yet.
-- [ ] **Event-to-cue gate** → part of the cue bank. Simulation events played
-  once each and kept from clustering: dawn_kingdom (`audio_cue_gate.gd`,
-  `audio_cue_selection.gd`), one_more_upgrade (`sound_gate.gd`).
+- [x] **Event-to-cue gate** → `audio/cue_gate.gd`. dawn_kingdom
+  (`audio_cue_gate.gd`, in milliseconds) and one_more_upgrade
+  (`sound_gate.gd`, which keeps its event table and pitch) limit through it;
+  one_more_upgrade's audio check gives identical starts and drops.
 - [ ] **Music player** → `audio/music_player.gd`. One track at a time on the
   Music bus, crossfaded on change: dreamspire, one_more_upgrade
   (`music_player.gd`), bound_god (`music_director.gd`).
