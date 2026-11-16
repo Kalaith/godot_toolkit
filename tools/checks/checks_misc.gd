@@ -14,6 +14,7 @@ const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
+const Toasts = preload("res://addons/hatchery/ui/toasts.gd")
 
 
 func check_synth_is_seeded_and_loops():
@@ -155,4 +156,38 @@ func check_confirm_asks_then_keeps_or_goes_ahead():
 	box.free()
 	opener.free()
 	armed.free()
+	return result
+
+
+func check_toasts_hold_fade_and_drop_the_oldest():
+	var toasts := Toasts.new()
+	toasts.seconds = 2.0
+	toasts.fade_seconds = 1.0
+	toasts.max_shown = 2
+	var first: Control = toasts.push(Label.new())
+	toasts.step(0.5)
+	var held: float = first.modulate.a
+	toasts.step(1.0)
+	var fading: float = first.modulate.a
+	toasts.push(Label.new())
+	var third: Control = toasts.push(Label.new(), 5.0)
+	var capped: int = toasts.shown().size()
+	var oldest_gone: bool = not toasts.shown().has(first)
+	toasts.step(2.5)
+	var left: Array[Control] = toasts.shown()
+	var long_one_left: bool = left.size() == 1 and left[0] == third
+	var easing := Toasts.new()
+	easing.enter_seconds = 0.5
+	var arriving: Control = easing.push(Label.new())
+	var starts_hidden: bool = arriving.modulate.a == 0.0 and arriving.offset_transform_position == easing.enter_offset
+	easing.step(0.5)
+	var arrived: bool = is_equal_approx(arriving.modulate.a, 1.0) and arriving.offset_transform_position.is_zero_approx()
+	var result: String = Expect.all([
+		Expect.truthy(held == 1.0 and is_equal_approx(fading, 0.5), "a message holds, then fades over its last second"),
+		Expect.truthy(capped == 2 and oldest_gone, "past the cap the oldest goes first"),
+		Expect.truthy(long_one_left, "each message keeps its own life"),
+		Expect.truthy(starts_hidden and arrived, "a message can ease in"),
+	])
+	toasts.free()
+	easing.free()
 	return result

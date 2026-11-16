@@ -259,6 +259,12 @@ choice. `Confirm.press_twice(button, armed_text, on_confirm)` is the
 press-again form: the first press changes the words, focus leaving puts them
 back.
 
+**`toasts.gd`**: short messages that hold and fade. The game styles each
+message and calls `push(control, life)`; the box keeps `max_shown` (1 for a
+notice line, more for a stack), drops the oldest first, fades each over its
+last `fade_seconds`, can ease them in (`enter_seconds`, `enter_offset`), and
+frees them when done. Time runs in `_process`; `step(delta)` drives it in checks.
+
 ## draw
 
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and
