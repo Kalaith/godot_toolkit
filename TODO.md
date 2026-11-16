@@ -33,11 +33,13 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   notices are text that stays put, not toasts; dawn_kingdom's
   `town_notice.gd` is already one tidy component whose slide-in its
   `ui_offset_checks` inspect, so switching it means rewriting those checks.
-- [ ] **Credits and licences page** → `ui/credits_page.gd`. The engine's
-  licence text, copyright info and third-party licences read from `Engine`:
-  bound_god (`credits_text.gd`), dawn_kingdom (`title_credits_panel.gd`),
-  one_more_upgrade (`credits_view.gd`). Every shipped build needs it; the
-  other 11 games have none.
+- [x] **Credits and licences page** → `ui/engine_notices.gd`. The pages
+  differ (a BBCode list, a component browser, a scrolling view), so only the
+  engine text was lifted: bound_god (`credits_text.gd`, `write_licences.gd`),
+  dawn_kingdom (`title_credits_panel.gd`) and one_more_upgrade
+  (`credits_view.gd`) now read it from there. **Still open:** the other 11
+  games ship no licence notice at all; each needs a credits page (a game
+  feature, so per game, on request) and can build it on `engine_notices.gd`.
 - [ ] **Pause menu** → `ui/pause_menu.gd`. Resume, settings, leave (asking
   first): bound_god, one_more_upgrade.
 - [ ] **Settings wiring** → `settings/settings_bundle.gd`. Five games wrap the
