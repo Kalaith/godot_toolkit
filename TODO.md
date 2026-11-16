@@ -48,10 +48,10 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   and its extras.
 ### Feedback
 
-- [ ] **Floating text** → `fx/float_text.gd`. Numbers and words that rise and
-  fade over a unit or tile: spiritwright (`battle_view._float`),
-  the_last_hearth (`battle_stage._float`), tiny_gods (`island_view`), and
-  probably one_more_upgrade and dreamspire (matched by keyword only).
+- [x] **Floating text** → `fx/float_text.gd`. spiritwright (`battle_view`),
+  the_last_hearth (`battle_stage`) and tiny_gods (`island_view`) now use it.
+  one_more_upgrade and dreamspire were only keyword matches; check them
+  when their battle code is next touched.
 
 ### Audio
 
