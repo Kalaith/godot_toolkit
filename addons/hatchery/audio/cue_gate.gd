@@ -64,6 +64,8 @@ func once(event_id: String) -> bool:
 	return true
 
 
+## A start exactly one window ago no longer counts; the small slack keeps a
+## clock kept in milliseconds (1.8 s from 1800 ms) from rounding just short.
 func _prune(times: Array, at: float, window: float) -> void:
-	while not times.is_empty() and at - float(times[0]) >= window:
+	while not times.is_empty() and at - float(times[0]) >= window - 0.000001:
 		times.pop_front()
