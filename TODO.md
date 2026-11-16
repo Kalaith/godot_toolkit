@@ -27,10 +27,12 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   the_enchanters_ledger. Not moved: dreamspire's fusion panel rebuilds its
   button each refresh, moonlit_burrow refills one box for four questions,
   and one_more_upgrade's reset is a full modal; each could take the box later.
-- [ ] **Toasts and notices** → `ui/toasts.gd`. A short message that shows and
-  fades: auto_resolved (`hud.toast`), bound_god (`notice` in the chest panel
-  and shrine menu), dawn_kingdom (`town_hud.show_notice`), the_last_hearth
-  (`hud.notice`), tiny_gods (`journal._toast`).
+- [x] **Toasts and notices** → `ui/toasts.gd`. Done: auto_resolved
+  (`hud.toast`), the_last_hearth (`hud.notice`) and tiny_gods (journal
+  stack) push their own styled messages into it. Not moved: bound_god's
+  notices are text that stays put, not toasts; dawn_kingdom's
+  `town_notice.gd` is already one tidy component whose slide-in its
+  `ui_offset_checks` inspect, so switching it means rewriting those checks.
 - [ ] **Credits and licences page** → `ui/credits_page.gd`. The engine's
   licence text, copyright info and third-party licences read from `Engine`:
   bound_god (`credits_text.gd`), dawn_kingdom (`title_credits_panel.gd`),
