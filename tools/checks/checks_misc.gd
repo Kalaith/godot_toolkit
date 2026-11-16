@@ -3,6 +3,7 @@ extends RefCounted
 ## (built headless, not looked at: verify visuals in a consuming game).
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const Levels = preload("res://addons/hatchery/audio/levels.gd")
+const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
 const Shapes = preload("res://addons/hatchery/draw/shapes.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
@@ -206,3 +207,29 @@ func check_engine_notices_cover_the_build():
 		Expect.truthy(EngineNotices.component_summary(first).begins_with("Copyright: "), "a component reads as copyright and licence"),
 		Expect.equal(EngineNotices.escape_bbcode("[b]"), "[lb]b]", "brackets are escaped for BBCode"),
 	])
+
+
+func check_cue_bank_plays_named_cues_at_their_levels():
+	var bank := CueBank.new()
+	bank.voices = 2
+	bank._ready()
+	var rng := RandomNumberGenerator.new()
+	var beep: AudioStreamWAV = Synth.tone(rng, [[440.0, 1.0]], 0.05, 0.0, 10.0)
+	bank.add("beep", beep, -6.0, 0.5)
+	bank.add("tap", beep, -3.0)
+	var first: bool = bank.cue("beep")
+	var too_soon: bool = bank.cue("beep")
+	var level: float = bank._players[0].volume_db
+	bank.cue("tap", 1.5, -2.0)
+	var tap_level: float = bank._players[1].volume_db
+	var tap_pitch: float = bank._players[1].pitch_scale
+	var taps_overlap: bool = bank.cue("tap") and bank.cue("tap")
+	var result: String = Expect.all([
+		Expect.truthy(first and not too_soon, "a cue waits out its cooldown"),
+		Expect.equal(level, -6.0, "a cue plays at its own level"),
+		Expect.truthy(is_equal_approx(tap_level, -5.0) and is_equal_approx(tap_pitch, 1.5), "an offset and pitch apply this once"),
+		Expect.truthy(taps_overlap and int(bank.played.tap) == 3, "a cue without cooldown overlaps and is counted"),
+		Expect.truthy(not bank.cue("missing"), "an unknown cue is refused"),
+	])
+	bank.free()
+	return result

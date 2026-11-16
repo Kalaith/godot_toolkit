@@ -216,6 +216,11 @@ ambience.play_bed("ruins", [{"stream": Synth.wind_loop(rng, 9.0), "db": -16.0},
     {"stream": Synth.drone_loop(55.0, [1.0, 1.5], 8.0), "db": -24.0, "offset": 0.4}])
 ```
 
+**`cue_bank.gd`**: a voice pool that knows its cues by name. `add(name,
+stream, db, cooldown)` once where the sounds are made, then `cue(name,
+pitch, db_offset)` wherever the moment happens; a cooldown above 0 keeps a
+cue from stacking. `play`/`play_limited` still work for one-offs.
+
 ## fx
 
 **`shake.gd`**: trauma-based screen shake. Hits `add` trauma, it drains each
