@@ -7,6 +7,7 @@ const DataFiles = preload("res://addons/hatchery/core/data_files.gd")
 const Det = preload("res://addons/hatchery/core/det.gd")
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const TickPump = preload("res://addons/hatchery/core/tick_pump.gd")
 
 const PERIODS: Array = [
 	{"id": "morning", "from": 5.0}, {"id": "day", "from": 11.0},
@@ -144,4 +145,34 @@ func check_generator_position_survives_json():
 		Expect.equal(replay, expected, "the sequence carries on from the same place"),
 		Expect.falsy(Det.load_state(again, {"seed": "x", "state": "1"}), "text that is not a number is refused"),
 		Expect.falsy(Det.load_state(again, 5), "so is a non-object"),
+	])
+
+
+func check_tick_pump_turns_time_into_ticks():
+	var pump := TickPump.new()
+	pump.tick_seconds = 0.25
+	var count: Array[int] = [0]
+	var tick := func() -> void: count[0] += 1
+	var first: int = pump.run(0.625, tick)
+	var blend: float = pump.alpha()
+	var second: int = pump.run(0.125, tick)
+	pump.max_steps = 3
+	pump.max_backlog = 2.0
+	var capped: int = pump.run(2.0, tick)
+	var backlog: float = pump.carry
+	pump.reset()
+	pump.max_steps = 0
+	pump.max_backlog = -1.0
+	pump.max_carry = 4.0
+	var dropped: int = pump.run(10.0, tick)
+	pump.reset()
+	pump.max_carry = -1.0
+	var stops: int = pump.run(0.5, func() -> bool: return false)
+	return Expect.all([
+		Expect.truthy(first == 2 and is_equal_approx(blend, 0.5), "whole ticks run and the rest blends"),
+		Expect.equal(second, 1, "the carry adds up across frames"),
+		Expect.truthy(capped == 3 and is_equal_approx(backlog, 0.5), "a step cap and a short backlog"),
+		Expect.equal(dropped, 4, "a long hitch is dropped, not replayed"),
+		Expect.truthy(stops == 1 and is_equal_approx(pump.carry, 0.25), "a step can stop the run and keep the carry"),
+		Expect.equal(count[0], 10, "every tick ran its step"),
 	])

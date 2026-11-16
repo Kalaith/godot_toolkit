@@ -116,6 +116,11 @@ once and checked for its `schema_version`, problems collected (never
 defaulted away) in `errors`, and `find`/`has_id`/`ids` lookups by `"id"`.
 Shape rules stay with the game, written with `DataRules`.
 
+**`tick_pump.gd`**: frame time into whole ticks. `run(scaled_seconds, step)`
+calls `step` per full `tick_seconds` in the carry; `step` returning false
+stops early. `max_steps` caps a call, `max_carry` drops a long hitch before
+stepping, `max_backlog` keeps a short backlog after; `alpha()` blends views.
+
 ## storage
 
 **`atomic_file.gd`**: the primitives (stage and verify a `.tmp`, rotate to
