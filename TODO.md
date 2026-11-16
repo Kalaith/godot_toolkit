@@ -40,13 +40,11 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   (`credits_view.gd`) now read it from there. **Still open:** the other 11
   games ship no licence notice at all; each needs a credits page (a game
   feature, so per game, on request) and can build it on `engine_notices.gd`.
-- [ ] **Pause menu** → `ui/pause_menu.gd`. Resume, settings, leave (asking
-  first): bound_god, one_more_upgrade.
-- [ ] **Settings wiring** → `settings/settings_bundle.gd`. Five games wrap the
-  same toolkit pieces (store, engine settings, panel, host) in 75 to 135
-  lines of near-identical glue: moonlit_burrow, spiritwright, personal_best
-  (`game_settings.gd`), auto_resolved, one_more_upgrade (`settings_flow.gd`).
-  The game would pass defaults, sections and words only.
+- [ ] **Settings wiring** → `settings/settings_bundle.gd` (built). spiritwright,
+  moonlit_burrow and personal_best now extend it and keep only their
+  defaults, buses, sections, words and extras. Still to move:
+  auto_resolved and one_more_upgrade (`settings_flow.gd`, Nodes that also
+  host the page on their own CanvasLayer).
 - [ ] **First-run tips and how-to-play** → `ui/tip_strip.gd`. Seen-once tips:
   dead_end_town (`sim/tips.gd`, rule-driven), one_more_upgrade (`tips.gd`,
   `tip_strip.gd`). Help pages: one_more_upgrade (`how_to_play.gd`),
@@ -151,6 +149,12 @@ Listed so they are not rediscovered; lift only if a shared core appears.
   web like the rest. The broken-data list in bound_god, dreamspire and
   the_last_hearth is a dozen lines of each game's own style; lift it only
   if the games move to `UiKit`.
+- **Pause menu**: bound_god and one_more_upgrade, read side by side on
+  2026-11-16. Two style systems and opposite rules (bound_god's world keeps
+  running behind it; one_more_upgrade stops its clock and banks goo on
+  abandon). What they share, a dimmed list of buttons with focus on the
+  first and Esc to resume, is already `UiKit`, `ui/focus.gd` and
+  `ui/confirm.gd`.
 - **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
   A few lines each.
 - **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
