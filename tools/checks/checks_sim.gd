@@ -168,11 +168,17 @@ func check_tick_pump_turns_time_into_ticks():
 	pump.reset()
 	pump.max_carry = -1.0
 	var stops: int = pump.run(0.5, func() -> bool: return false)
+	var after_stop: float = pump.carry
+	pump.run(1.0, func() -> bool:
+		pump.reset()
+		return false)
+	var reset_inside: float = pump.carry
 	return Expect.all([
 		Expect.truthy(first == 2 and is_equal_approx(blend, 0.5), "whole ticks run and the rest blends"),
 		Expect.equal(second, 1, "the carry adds up across frames"),
 		Expect.truthy(capped == 3 and is_equal_approx(backlog, 0.5), "a step cap and a short backlog"),
 		Expect.equal(dropped, 4, "a long hitch is dropped, not replayed"),
-		Expect.truthy(stops == 1 and is_equal_approx(pump.carry, 0.25), "a step can stop the run and keep the carry"),
+		Expect.truthy(stops == 1 and is_equal_approx(after_stop, 0.25), "a step can stop the run and keep the carry"),
+		Expect.equal(reset_inside, 0.0, "a step that resets the pump leaves nothing owed"),
 		Expect.equal(count[0], 10, "every tick ran its step"),
 	])

@@ -38,9 +38,10 @@ func run(seconds: float, step: Callable) -> int:
 		carry = minf(carry, max_carry * tick_seconds)
 	var done: int = 0
 	while carry >= tick_seconds and (max_steps <= 0 or done < max_steps):
-		var keep_going: Variant = step.call()
+		# Taken before the step, so a step that calls `reset` leaves it at 0.
 		carry -= tick_seconds
 		done += 1
+		var keep_going: Variant = step.call()
 		if keep_going is bool and not keep_going:
 			break
 	if max_backlog >= 0.0:
