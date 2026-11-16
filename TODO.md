@@ -77,10 +77,12 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### Simulation
 
-- [ ] **Tick driver** → `core/sim_driver.gd`, beside `SimClock`. Frame time
-  accumulated into whole ticks at a chosen speed, with pause: bound_god and
-  the_last_hearth (`sim_driver.gd`). Speed and pause controls alone:
-  auto_resolved, one_more_upgrade, spiritwright, dawn_kingdom.
+- [x] **Tick driver** → `core/tick_pump.gd` (frame time to whole ticks,
+  with caps). the_last_hearth (`sim_driver.gd`), auto_resolved,
+  one_more_upgrade, dawn_kingdom and dead_end_town now run their loops
+  through it, each keeping its own stop rule. bound_god's `sim_driver.gd`
+  stays: its pump is a few lines inside resting, meditation, region
+  following and a wall-clock frame budget checked before each step.
 - [ ] **Grid pathfinding** → `core/grid_paths.gd`. A wrapper over
   `AStarGrid2D` (blocked cells in, a tile route out): dead_end_town
   (`routes.gd`), small_following (`nav_grid.gd`, `helper.gd`),
