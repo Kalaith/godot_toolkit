@@ -21,11 +21,12 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
   dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
   The safest lift on this list. Done: all seven now mount the toolkit's.
-- [ ] **Ask-first confirmation** → `ui/confirm.gd`. "A new game would discard
-  this save" and similar: small_following, spiritwright, dreamspire,
-  moonlit_burrow (start over, rehome, heirloom, rebirth),
-  the_enchanters_ledger (second press confirms), one_more_upgrade (abandon
-  run, reset the Lab).
+- [x] **Ask-first confirmation** → `ui/confirm.gd`. Done: an inline box
+  (`setup` / `ask`) used by personal_best, spiritwright (title, New Game+) and
+  small_following; `press_twice` used by one_more_upgrade (Lab refund) and
+  the_enchanters_ledger. Not moved: dreamspire's fusion panel rebuilds its
+  button each refresh, moonlit_burrow refills one box for four questions,
+  and one_more_upgrade's reset is a full modal; each could take the box later.
 - [ ] **Toasts and notices** → `ui/toasts.gd`. A short message that shows and
   fades: auto_resolved (`hud.toast`), bound_god (`notice` in the chest panel
   and shrine menu), dawn_kingdom (`town_hud.show_notice`), the_last_hearth

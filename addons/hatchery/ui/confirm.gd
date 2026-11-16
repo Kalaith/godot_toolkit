@@ -38,15 +38,15 @@ func _init() -> void:
 
 
 ## Adds the prompt and both buttons, in that order. Their pressed signals are
-## wired here; the game only styles them.
+## wired here; the game only styles them. A control that already has a parent
+## (say a row of the two buttons the game put inside this box) stays there.
 func setup(prompt_control: Control, yes: Button, keep: Button) -> void:
 	prompt = prompt_control
 	yes_button = yes
 	keep_button = keep
-	if prompt != null:
-		add_child(prompt)
-	add_child(yes_button)
-	add_child(keep_button)
+	for control: Control in [prompt, yes_button, keep_button]:
+		if control != null and control.get_parent() == null:
+			add_child(control)
 	yes_button.pressed.connect(_go_ahead)
 	keep_button.pressed.connect(keep_as_is)
 
