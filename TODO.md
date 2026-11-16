@@ -102,12 +102,13 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### Storage
 
-- [ ] **Migration chain** → `storage/migrations.gd` (built). spiritwright
-  (`save_schema.gd`, seven steps) runs through it; old saves migrate to
-  byte-identical JSON. Next: dead_end_town's `save_migrations.gd` (about 40
-  steps, each ending in a call to the next; check_save and friends cover
-  it). bound_god's `save_migration.gd` is not a chain (each section fills
-  its own fields by comparing versions) and stays.
+- [x] **Migration chain** → `storage/migrations.gd`. spiritwright
+  (`save_schema.gd`, seven steps) and dead_end_town (`save_migrations.gd`,
+  43 schemas, steps no longer call each other) run through it; probes
+  migrating old saves gave identical JSON before and after (86 cases in
+  dead_end_town, both accepted and rejected). bound_god's
+  `save_migration.gd` is not a chain (each section fills its own fields by
+  comparing versions) and stays.
 
 ### Testing
 
