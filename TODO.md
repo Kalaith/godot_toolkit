@@ -40,11 +40,12 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   (`credits_view.gd`) now read it from there. **Still open:** the other 11
   games ship no licence notice at all; each needs a credits page (a game
   feature, so per game, on request) and can build it on `engine_notices.gd`.
-- [ ] **Settings wiring** → `settings/settings_bundle.gd` (built). spiritwright,
-  moonlit_burrow and personal_best now extend it and keep only their
-  defaults, buses, sections, words and extras. Still to move:
-  auto_resolved and one_more_upgrade (`settings_flow.gd`, Nodes that also
-  host the page on their own CanvasLayer).
+- [x] **Settings wiring** → `settings/settings_bundle.gd`. spiritwright,
+  moonlit_burrow and personal_best extend it; auto_resolved and
+  one_more_upgrade hold one inside their `settings_flow.gd` (which still own
+  the CanvasLayer the page opens on; one_more_upgrade builds its own page
+  through `page_script`). Each keeps only defaults, buses, sections, words
+  and its extras.
 - [ ] **First-run tips and how-to-play** → `ui/tip_strip.gd`. Seen-once tips:
   dead_end_town (`sim/tips.gd`, rule-driven), one_more_upgrade (`tips.gd`,
   `tip_strip.gd`). Help pages: one_more_upgrade (`how_to_play.gd`),
