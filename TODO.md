@@ -1,0 +1,177 @@
+# Godot Toolkit TODO: what could be taken from the games
+
+Surveyed 2026-11-16 across all 14 game folders (`auto_resolved`, `bound_god`,
+`dawn_kingdom`, `dead_end_town`, `definitely_not_a_mimic`, `dreamspire`,
+`moonlit_burrow`, `one_more_upgrade`, `personal_best`, `small_following`,
+`spiritwright`, `the_enchanters_ledger`, `the_last_hearth`, `tiny_gods`).
+
+Method: script names, header comments, function names and toolkit imports
+were compared; apart from the hashed files, the bodies were not read line by
+line. Each item needs its copies read side by side before it is lifted. The
+rule from AGENTS.md applies: two or more games, mechanism only; rules,
+content, art and text stay in the games.
+
+## Potential options (found in two or more games)
+
+Ordered roughly by how many games carry a copy and how alike the copies are.
+
+### UI
+
+- [ ] **Title backdrop** → `ui/title_backdrop.gd`. A byte-identical 36-line
+  `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
+  dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
+  The safest lift on this list.
+- [ ] **Title menu shell** → `ui/title_menu.gd`. 10 games have a
+  `title_screen.gd` (37 to 532 lines): auto_resolved, bound_god, dawn_kingdom,
+  dreamspire, moonlit_burrow, personal_best, small_following, spiritwright,
+  the_enchanters_ledger, the_last_hearth. The shared parts are Continue / New
+  / Settings / Quit (Quit hidden on the web), the version line (bound_god,
+  dreamspire, the_last_hearth; one_more_upgrade in its credits), and broken
+  data shown instead of starting (bound_god, dreamspire, the_last_hearth,
+  the_enchanters_ledger). Art, pitch text and seed entry stay with the game.
+- [ ] **Ask-first confirmation** → `ui/confirm.gd`. "A new game would discard
+  this save" and similar: small_following, spiritwright, dreamspire,
+  moonlit_burrow (start over, rehome, heirloom, rebirth),
+  the_enchanters_ledger (second press confirms), one_more_upgrade (abandon
+  run, reset the Lab).
+- [ ] **Toasts and notices** → `ui/toasts.gd`. A short message that shows and
+  fades: auto_resolved (`hud.toast`), bound_god (`notice` in the chest panel
+  and shrine menu), dawn_kingdom (`town_hud.show_notice`), the_last_hearth
+  (`hud.notice`), tiny_gods (`journal._toast`).
+- [ ] **Credits and licences page** → `ui/credits_page.gd`. The engine's
+  licence text, copyright info and third-party licences read from `Engine`:
+  bound_god (`credits_text.gd`), dawn_kingdom (`title_credits_panel.gd`),
+  one_more_upgrade (`credits_view.gd`). Every shipped build needs it; the
+  other 11 games have none.
+- [ ] **Pause menu** → `ui/pause_menu.gd`. Resume, settings, leave (asking
+  first): bound_god, one_more_upgrade.
+- [ ] **Settings wiring** → `settings/settings_bundle.gd`. Five games wrap the
+  same toolkit pieces (store, engine settings, panel, host) in 75 to 135
+  lines of near-identical glue: moonlit_burrow, spiritwright, personal_best
+  (`game_settings.gd`), auto_resolved, one_more_upgrade (`settings_flow.gd`).
+  The game would pass defaults, sections and words only.
+- [ ] **First-run tips and how-to-play** → `ui/tip_strip.gd`. Seen-once tips:
+  dead_end_town (`sim/tips.gd`, rule-driven), one_more_upgrade (`tips.gd`,
+  `tip_strip.gd`). Help pages: one_more_upgrade (`how_to_play.gd`),
+  the_enchanters_ledger (`show_help`), spiritwright and personal_best
+  (primer on the title). Only the strip and the "seen" record are generic.
+- [ ] **Save slot picker** → `ui/slot_picker.gd` plus a numbered-slot helper
+  on `JsonSave`. Three slots with a one-line summary each: moonlit_burrow
+  (`progression_state.gd`, title), dead_end_town (`save_slots.gd`).
+  bound_god's named world slots are the `SlotStore` cousin.
+
+### Feedback
+
+- [ ] **Floating text** → `fx/float_text.gd`. Numbers and words that rise and
+  fade over a unit or tile: spiritwright (`battle_view._float`),
+  the_last_hearth (`battle_stage._float`), tiny_gods (`island_view`), and
+  probably one_more_upgrade and dreamspire (matched by keyword only).
+
+### Audio
+
+- [ ] **Cue bank** → `audio/cue_bank.gd`. Nine games have a director that
+  renders named cues with `Synth` at start and plays them through a
+  `VoicePool`, usually with an ambience bed: auto_resolved, bound_god,
+  moonlit_burrow, the_last_hearth, one_more_upgrade (`audio_director.gd`),
+  definitely_not_a_mimic, tiny_gods, small_following (`game_audio.gd`),
+  dreamspire (`sound.gd`). The table of cue name → stream, level and
+  cooldown is the mechanism; which cues exist is the game's.
+- [ ] **Event-to-cue gate** → part of the cue bank. Simulation events played
+  once each and kept from clustering: dawn_kingdom (`audio_cue_gate.gd`,
+  `audio_cue_selection.gd`), one_more_upgrade (`sound_gate.gd`).
+- [ ] **Music player** → `audio/music_player.gd`. One track at a time on the
+  Music bus, crossfaded on change: dreamspire, one_more_upgrade
+  (`music_player.gd`), bound_god (`music_director.gd`).
+
+### Simulation
+
+- [ ] **Tick driver** → `core/sim_driver.gd`, beside `SimClock`. Frame time
+  accumulated into whole ticks at a chosen speed, with pause: bound_god and
+  the_last_hearth (`sim_driver.gd`). Speed and pause controls alone:
+  auto_resolved, one_more_upgrade, spiritwright, dawn_kingdom.
+- [ ] **Grid pathfinding** → `core/grid_paths.gd`. A wrapper over
+  `AStarGrid2D` (blocked cells in, a tile route out): dead_end_town
+  (`routes.gd`), small_following (`nav_grid.gd`, `helper.gd`),
+  the_last_hearth (`pathing.gd`), tiny_gods (`nav.gd`). The `AStar3D` users
+  (bound_god, dawn_kingdom) stay as they are.
+- [ ] **Chronicle** → `core/chronicle.gd`. History as a label key plus
+  arguments and a cause, never prose: bound_god, the_last_hearth
+  (`sim/chronicle.gd`). Journals in tiny_gods, dreamspire and spiritwright
+  are screens over game content and stay.
+- [ ] **Session and launch options** → `core/launch_args.gd`. What the title
+  hands the main scene, and `--name=value` user arguments read once:
+  bound_god, dreamspire (`session.user_arg`), the_last_hearth, dawn_kingdom
+  (`session.gd`); the arguments are also read by hand in
+  definitely_not_a_mimic, one_more_upgrade, tiny_gods and dead_end_town.
+
+### Storage
+
+- [ ] **Migration chain** → `storage/migrations.gd`. Older saves raised one
+  schema at a time, each step feeding the next, then validated: bound_god
+  (`save_migration.gd`), dead_end_town (`save_migrations.gd`), spiritwright
+  (`save_schema.gd`). `JsonSave.migrate` takes the callable already; the
+  step runner is what each game rewrote.
+
+### Testing
+
+- [ ] **Title capture** → `testing/` helper on `CaptureRunner`. Nine games
+  keep their own `tools/capture_title.gd`, all slightly different:
+  auto_resolved, bound_god, dawn_kingdom, dreamspire, one_more_upgrade,
+  personal_best, small_following, spiritwright, the_last_hearth.
+- [ ] **Check module base** → `testing/check_module.gd`. The catalog loaded
+  once and assertions gathered into one verdict per scenario: moonlit_burrow,
+  spiritwright (`tools/checks/check_module.gd`).
+- [ ] **Seed sweeps and play bots** → `testing/seed_sweep.gd`. A scripted
+  player run over many seeds with a summary, and same-seed replay compared:
+  definitely_not_a_mimic, one_more_upgrade, tiny_gods (`sim_check.gd`),
+  moonlit_burrow (`balance_bot.gd`, `campaign_bot.gd`), dreamspire
+  (`scratch/bot.gd`).
+- [ ] **Build smoke test** → `testing/smoke.gd`. Boot past the title, run a
+  moment, exit with a code: bound_god (`--smoke` in the release build),
+  dreamspire (`scratch/smoke.gd`), dawn_kingdom.
+
+## In two or more games, but probably not generic
+
+Listed so they are not rediscovered; lift only if a shared core appears.
+
+- **Figures and portraits**: bound_god (turned 3D meshes, pose table),
+  dreamspire (spline tubes on a skeleton), personal_best (2D side-on),
+  auto_resolved (shape people). Four techniques, one idea; at most a shared
+  pose-easing helper.
+- **Cameras**: bound_god (orbiting spring arm), dreamspire (tilted, 90°
+  steps), auto_resolved (2D follow and overview). No common shape.
+- **Weather**: bound_god (spells by season), dreamspire (by day number);
+  falling-particle views in bound_god and spiritwright. `Det.weighted_key`
+  already covers the shared roll.
+- **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
+  A few lines each.
+- **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
+  personal_best matched by keyword; unconfirmed.
+
+## Already in the toolkit, still duplicated in games
+
+Adoption, not extraction; each needs an explicit request for that game.
+
+- **`core/data_files.gd`**: only the_last_hearth uses it. Nine games carry a
+  `catalog.gd` loader (auto_resolved, dead_end_town, definitely_not_a_mimic,
+  moonlit_burrow, one_more_upgrade, personal_best, spiritwright,
+  the_enchanters_ledger, tiny_gods) and bound_god and dreamspire a
+  `data.gd`. If the registry does not fit them, that is a toolkit gap worth
+  noting here.
+- **`ui/palette.gd`, `ui/ui_kit.gd`**: hand-written `style.gd` in bound_god,
+  dreamspire, moonlit_burrow and spiritwright (the last two share a
+  lineage).
+- **`ui/settings_panel.gd`**: hand-built settings screens in bound_god (293
+  lines) and small_following (470).
+- **`testing/check_runner.gd`**: stand-alone `sim_check.gd` in
+  definitely_not_a_mimic, one_more_upgrade and tiny_gods; separate
+  `check_*.gd` scripts in dead_end_town.
+- **`testing/capture_runner.gd`**: bound_god, dawn_kingdom and dreamspire
+  capture without it.
+
+## One game only (not yet eligible)
+
+- Data-driven synth recipes (`data/audio.json` → streams): one_more_upgrade.
+- Song composer rendered on a worker thread: dreamspire.
+- Thousands separators for big numbers: one_more_upgrade.
+- Steam integration: one_more_upgrade.
