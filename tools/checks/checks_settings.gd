@@ -5,6 +5,7 @@ const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const SettingsPanel = preload("res://addons/hatchery/ui/settings_panel.gd")
 const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const SettingsBundle = preload("res://addons/hatchery/settings/settings_bundle.gd")
 
 
 func check_engine_settings_reach_buses_and_report_sizes():
@@ -57,3 +58,28 @@ func check_settings_host_opens_once_and_closes():
 		Expect.equal(children_open, 1, "the page is added to the host"),
 		Expect.truthy(closed, "the page's close request closes it"),
 	])
+
+
+func check_settings_bundle_wires_store_engine_and_page():
+	var bundle := SettingsBundle.new({"master": 0.5, "muted": false, "fullscreen": false, "ui_scale": 0.5}, null, {"Master": "master"}, Expect.scratch_path("bundle.json"))
+	bundle.sections = [{"title": "Sound", "sliders": ["master"], "toggles": ["muted"]}]
+	bundle.words = {"settings_back": "Done"}
+	var reactions: Array[int] = [0]
+	bundle.after_apply = func() -> void: reactions[0] += 1
+	var heard: Array[String] = []
+	bundle.changed.connect(func(key: String) -> void: heard.append(key))
+	bundle.load_and_apply()
+	var page: SettingsPanel = bundle.make_page()
+	page.applied.emit("master")
+	var result: String = Expect.all([
+		Expect.equal(bundle.value("master"), 0.5, "defaults stand without a file"),
+		Expect.truthy(page.store == bundle.store and page.sections == bundle.sections, "the page edits the bundle's store"),
+		Expect.equal(page.text.call("settings_back", "Back"), "Done", "words come from the game"),
+		Expect.equal(page.text.call("other", "Other"), "Other", "missing words fall back to English"),
+		Expect.equal(page.commit_on_release, ["ui_scale"], "UI scale commits on release"),
+		Expect.equal(heard, ["", "master"] as Array[String], "loading and each page change are reported"),
+		Expect.equal(reactions[0], 2, "the game's reaction runs after each apply"),
+	])
+	page.free()
+	bundle.release()
+	return result

@@ -187,6 +187,14 @@ page.applied.connect(engine.apply)
 page.slider_text = engine.slider_text
 ```
 
+**`settings_bundle.gd`**: the glue around all of the above, which five games
+had each written. Extend it (or hold one), pass defaults, buses and an
+optional path, set `sections`, `words` and `panel_size`, then
+`load_and_apply()` at start and `make_page(ui)` for the page (hand it to
+`ui/settings_host.gd`). `after_apply` and the `changed(key)` signal carry
+the game's own reactions; `text` and `slider_text` override the defaults;
+`release()` breaks the store's callables on exit.
+
 ## audio
 
 **`synth.gd`**: bound_god's generated sounds (tones with partials and noise,
