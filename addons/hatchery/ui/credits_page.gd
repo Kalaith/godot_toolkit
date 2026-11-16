@@ -20,7 +20,8 @@ var lines: Array[String] = []
 ## Further notices shown before Godot's, as [title, text] (a font, a library).
 var notices: Array = []
 var text: Callable = Callable()
-var panel_size := Vector2(900, 620)
+## The panel's share of the screen.
+var panel_share := Vector2(0.74, 0.84)
 var close_action: String = "ui_cancel"
 var back_button: Button
 var licence_view: RichTextLabel
@@ -49,30 +50,30 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel: PanelContainer = ui.panel(0.98, 24)
-	var room: Vector2 = get_viewport_rect().size - Vector2(48, 48) if is_inside_tree() else panel_size
-	panel.custom_minimum_size = Vector2(minf(panel_size.x, room.x), minf(panel_size.y, room.y))
+	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	panel.custom_minimum_size = screen * panel_share
 	center.add_child(panel)
 	var column: VBoxContainer = ui.vbox(10)
 	panel.add_child(column)
 	var top: HBoxContainer = ui.hbox(16)
 	column.add_child(top)
-	top.add_child(ui.heading(_t("credits_title", "Credits"), 30))
+	top.add_child(ui.heading(_t("credits_title", "Credits")))
 	top.add_child(ui.spacer())
 	back_button = ui.button(_t("credits_back", "Back"), close)
 	top.add_child(back_button)
 	var game: String = str(ProjectSettings.get_setting("application/config/name", ""))
 	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	column.add_child(ui.label(game + ("  v" + version if not version.is_empty() else ""), 20, ui.palette.accent))
+	column.add_child(ui.label(game + ("  v" + version if not version.is_empty() else ""), ui.palette.body_size + 4, ui.palette.accent))
 	for line in lines:
-		column.add_child(ui.wrapped(line, 16, ui.palette.text))
-	column.add_child(ui.wrapped(_t("credits_engine", "Made with the Godot Engine. Its licence, and those of the parts it is built from, follow."), 15, ui.palette.muted))
+		column.add_child(ui.wrapped(line, ui.palette.body_size, ui.palette.text))
+	column.add_child(ui.wrapped(_t("credits_engine", "Made with the Godot Engine. Its licence, and those of the parts it is built from, follow."), ui.palette.body_size - 1, ui.palette.muted))
 	licence_view = RichTextLabel.new()
 	licence_view.bbcode_enabled = false
 	licence_view.focus_mode = Control.FOCUS_ALL
 	licence_view.selection_enabled = true
 	licence_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	licence_view.custom_minimum_size.y = 240.0
-	licence_view.add_theme_font_size_override("normal_font_size", 13)
+	licence_view.add_theme_font_size_override("normal_font_size", maxi(ui.palette.body_size - 3, 12))
 	licence_view.add_theme_color_override("default_color", ui.palette.muted)
 	licence_view.text = licence_text()
 	column.add_child(licence_view)
