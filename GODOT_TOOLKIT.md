@@ -227,6 +227,12 @@ cue's own entry in `caps`) and `total` starts of anything per
 `total_window`, dropping extras; `once(event_id)` plays a re-reported event
 only the first time. No nodes: the owner advances `clock` or passes `now`.
 
+**`music_player.gd`**: one song at a time on the Music bus, crossfaded on
+change (`play(name, stream, db, fade)`; the same song again does nothing).
+`add_layer(stream, db)` starts a synced layer that fades out with its song,
+`fade_to(player, db, seconds)` raises or drops it. Fades move linear gain;
+headless and Dummy-driver runs track the song without playing it.
+
 ## fx
 
 **`shake.gd`**: trauma-based screen shake. Hits `add` trauma, it drains each

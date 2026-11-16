@@ -5,6 +5,7 @@ const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
+const MusicPlayer = preload("res://addons/hatchery/audio/music_player.gd")
 
 
 func check_noise_loops_have_no_seam():
@@ -94,4 +95,27 @@ func check_float_text_rises_fades_and_goes():
 		Expect.equal(stacked, 2, "recent texts on the same key can be stacked"),
 		Expect.truthy(one_left == 1 and floats.is_empty(), "each text goes when its life is up"),
 	])
+	return result
+
+
+func check_music_player_swaps_songs_and_layers():
+	var music := MusicPlayer.new()
+	var loop: AudioStreamWAV = Synth.drone_loop(110.0, [1.0], 0.5)
+	var menu: AudioStreamPlayer = music.play("menu", loop, -8.0)
+	var again: AudioStreamPlayer = music.play("menu", loop, -8.0)
+	var menu_level: float = menu.volume_db
+	var layer: AudioStreamPlayer = music.add_layer(loop)
+	var layer_silent: bool = layer.volume_db == MusicPlayer.SILENT_DB
+	music.fade_to(layer, -6.0, 0.0)
+	var layer_up: float = layer.volume_db
+	var fight: AudioStreamPlayer = music.play("fight", loop, -4.0)
+	var swapped: bool = music.current == "fight" and fight != menu and menu.is_queued_for_deletion()
+	music.stop()
+	var result: String = Expect.all([
+		Expect.truthy(menu == again and is_equal_approx(menu_level, -8.0), "the same song keeps playing at its level"),
+		Expect.truthy(layer_silent and is_equal_approx(layer_up, -6.0), "a layer starts silent and can be raised"),
+		Expect.truthy(swapped and layer.is_queued_for_deletion(), "a new song lets go of the old one and its layers"),
+		Expect.truthy(music.current.is_empty() and music.player == null, "stop forgets the song"),
+	])
+	music.free()
 	return result
