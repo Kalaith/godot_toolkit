@@ -83,11 +83,14 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   through it, each keeping its own stop rule. bound_god's `sim_driver.gd`
   stays: its pump is a few lines inside resting, meditation, region
   following and a wall-clock frame budget checked before each step.
-- [ ] **Grid pathfinding** → `core/grid_paths.gd`. A wrapper over
-  `AStarGrid2D` (blocked cells in, a tile route out): dead_end_town
-  (`routes.gd`), small_following (`nav_grid.gd`, `helper.gd`),
-  the_last_hearth (`pathing.gd`), tiny_gods (`nav.gd`). The `AStar3D` users
-  (bound_god, dawn_kingdom) stay as they are.
+- [x] **Grid pathfinding** → `core/grid_paths.gd`. the_last_hearth
+  (`pathing.gd`) and tiny_gods (`nav.gd`, whose sim check output is
+  byte-identical) route through it. Left: dead_end_town's `routes.gd` keeps
+  two grids in world pixels plus line-of-sight and safe-route rules around
+  them, and small_following's `nav_grid.gd` hands a bare AStarGrid2D to
+  `helper.gd` and `abbey_procession.gd`; either could take `block_rect` and
+  `route` when next reworked. The `AStar3D` users (bound_god, dawn_kingdom)
+  stay as they are.
 - [ ] **Chronicle** → `core/chronicle.gd`. History as a label key plus
   arguments and a cause, never prose: bound_god, the_last_hearth
   (`sim/chronicle.gd`). Journals in tiny_gods, dreamspire and spiritwright
