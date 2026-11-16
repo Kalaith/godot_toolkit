@@ -17,10 +17,10 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### UI
 
-- [ ] **Title backdrop** → `ui/title_backdrop.gd`. A byte-identical 36-line
+- [x] **Title backdrop** → `ui/title_backdrop.gd`. A byte-identical 36-line
   `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
   dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
-  The safest lift on this list.
+  The safest lift on this list. Done: all seven now mount the toolkit's.
 - [ ] **Title menu shell** → `ui/title_menu.gd`. 10 games have a
   `title_screen.gd` (37 to 532 lines): auto_resolved, bound_god, dawn_kingdom,
   dreamspire, moonlit_burrow, personal_best, small_following, spiritwright,

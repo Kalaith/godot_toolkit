@@ -247,6 +247,10 @@ find the topmost open overlay for gamepad play.
 to the control that had it when the page closes (`open(make_page)` returns the
 page, or null when one is already open).
 
+**`title_backdrop.gd`**: `mount(host, image, menu_on_right)` lays the game's
+title art over the whole screen, cover-scaled and click-through, with a dark
+gradient only on the menu side. Seven games carried the same copy.
+
 ## draw
 
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and

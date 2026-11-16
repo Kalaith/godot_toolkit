@@ -12,6 +12,7 @@ const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
 const Focus = preload("res://addons/hatchery/ui/focus.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
+const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 
 
 func check_synth_is_seeded_and_loops():
@@ -102,3 +103,18 @@ func check_ui_kit_and_settings_panel_build():
 func check_capture_paths_are_flat():
 	var path: String = CapturePaths.file("01_title")
 	return Expect.truthy(path.ends_with("/docs/verification/01_title.png"), "captures land flat in docs/verification")
+
+
+func check_title_backdrop_layers():
+	var host := Control.new()
+	var image := GradientTexture2D.new()
+	var layer: Control = TitleBackdrop.mount(host, image, true)
+	var art: TextureRect = layer.get_child(0)
+	var shade: GradientTexture2D = (layer.get_child(1) as TextureRect).texture
+	var result: String = Expect.all([
+		Expect.truthy(layer.get_parent() == host and layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the layer sits under the host and lets clicks through"),
+		Expect.truthy(art.texture == image, "the game's art is shown"),
+		Expect.truthy(shade.fill_from == Vector2(1, 0) and shade.gradient.colors[0].a > shade.gradient.colors[3].a, "a right-side menu shades from the right"),
+	])
+	host.free()
+	return result
