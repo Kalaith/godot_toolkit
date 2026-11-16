@@ -46,16 +46,6 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   the CanvasLayer the page opens on; one_more_upgrade builds its own page
   through `page_script`). Each keeps only defaults, buses, sections, words
   and its extras.
-- [ ] **First-run tips and how-to-play** → `ui/tip_strip.gd`. Seen-once tips:
-  dead_end_town (`sim/tips.gd`, rule-driven), one_more_upgrade (`tips.gd`,
-  `tip_strip.gd`). Help pages: one_more_upgrade (`how_to_play.gd`),
-  the_enchanters_ledger (`show_help`), spiritwright and personal_best
-  (primer on the title). Only the strip and the "seen" record are generic.
-- [ ] **Save slot picker** → `ui/slot_picker.gd` plus a numbered-slot helper
-  on `JsonSave`. Three slots with a one-line summary each: moonlit_burrow
-  (`progression_state.gd`, title), dead_end_town (`save_slots.gd`).
-  bound_god's named world slots are the `SlotStore` cousin.
-
 ### Feedback
 
 - [ ] **Floating text** → `fx/float_text.gd`. Numbers and words that rise and
@@ -156,6 +146,17 @@ Listed so they are not rediscovered; lift only if a shared core appears.
   abandon). What they share, a dimmed list of buttons with focus on the
   first and Esc to resume, is already `UiKit`, `ui/focus.gd` and
   `ui/confirm.gd`.
+- **First-run tips**: read 2026-11-16. Only one_more_upgrade keeps a
+  "seen once" record (`tips_seen` in its meta save); dead_end_town's tips
+  are simulation rules ("the first tip whose moment has come"), and the
+  how-to-play pages are content. One game, so not eligible yet.
+- **Save slot picker**: read 2026-11-16. The shared core is ~15 lines and
+  the two games disagree on it: dead_end_town keeps slot 1 under the old
+  file name, moonlit_burrow copies the old file into `_1`. The pickers
+  differ (a cycling button; a screen of rows). Moving either game's files
+  would risk saves for little gain. Game note: dead_end_town's
+  `save_slots.summary` reads raw JSON, so a torn main file shows
+  "unreadable" even when its `.bak` would load.
 - **Unused names without repeats**: moonlit_burrow, tiny_gods, bound_god.
   A few lines each.
 - **Easing helpers**: bound_god, dawn_kingdom, dead_end_town, dreamspire,
