@@ -4,6 +4,7 @@ const Ambience = preload("res://addons/hatchery/audio/ambience.gd")
 const Shake = preload("res://addons/hatchery/fx/shake.gd")
 const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const FloatText = preload("res://addons/hatchery/fx/float_text.gd")
 
 
 func check_noise_loops_have_no_seam():
@@ -73,3 +74,24 @@ func check_shake_grows_drains_and_turns_off():
 		Expect.truthy(off.trauma == 0.0 and off.step(0.1) == Vector2.ZERO, "disabled shake never moves"),
 		Expect.truthy(trace.call(5) == trace.call(5), "the same seed shakes the same way"),
 	])
+
+
+func check_float_text_rises_fades_and_goes():
+	var floats := FloatText.new()
+	floats.life = 1.0
+	floats.fade = 0.5
+	floats.add(Vector2(10, 10), "-3", Color.RED, "a")
+	floats.step(0.25)
+	floats.add(Vector2(10, 10), "-4", Color.RED, "a")
+	var held: float = floats.alpha(0.25)
+	var halfway: float = floats.alpha(0.75)
+	var stacked: int = floats.recent("a", 0.5)
+	floats.step(0.8)
+	var one_left: int = floats.items.size()
+	floats.step(0.3)
+	var result: String = Expect.all([
+		Expect.truthy(held == 1.0 and is_equal_approx(halfway, 0.5), "a text holds, then fades over its last half second"),
+		Expect.equal(stacked, 2, "recent texts on the same key can be stacked"),
+		Expect.truthy(one_left == 1 and floats.is_empty(), "each text goes when its life is up"),
+	])
+	return result

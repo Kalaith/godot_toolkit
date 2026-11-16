@@ -222,6 +222,12 @@ ambience.play_bed("ruins", [{"stream": Synth.wind_loop(rng, 9.0), "db": -16.0},
 `step(delta)`, and the offset grows with trauma squared; `enabled = false`
 (a "screen shake" setting) keeps the view still. Seeded, never the global rng.
 
+**`float_text.gd`**: numbers and words that rise from a spot and fade,
+drawn by the owner in its `_draw` (so they shake with it). `add(at, text,
+color, key)`, `step(delta)`, `draw(canvas)`; `life`, `fade`, `rise`,
+`font`, `font_size`, `outline_size`, `outline_color`; `recent(key, within)`
+to stack new ones above a busy spot; `to_screen` maps world spots each draw.
+
 ## ui
 
 **`palette.gd`** + **`ui_kit.gd`**: one palette per game, builders for labels,
