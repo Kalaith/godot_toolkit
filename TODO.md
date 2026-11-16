@@ -37,9 +37,11 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   differ (a BBCode list, a component browser, a scrolling view), so only the
   engine text was lifted: bound_god (`credits_text.gd`, `write_licences.gd`),
   dawn_kingdom (`title_credits_panel.gd`) and one_more_upgrade
-  (`credits_view.gd`) now read it from there. **Still open:** the other 11
-  games ship no licence notice at all; each needs a credits page (a game
-  feature, so per game, on request) and can build it on `engine_notices.gd`.
+  (`credits_view.gd`) now read it from there. The other 11 games had no
+  licence notice; on request (2026-11-17) each now opens `ui/credits_page.gd`
+  from a Credits button on its title (dead_end_town: the pause menu's Help).
+  Each page shows the engine notices only: no game bundles its own fonts or
+  licence files, and no author lines were invented; add them per game.
 - [x] **Settings wiring** → `settings/settings_bundle.gd`. spiritwright,
   moonlit_burrow and personal_best extend it; auto_resolved and
   one_more_upgrade hold one inside their `settings_flow.gd` (which still own
