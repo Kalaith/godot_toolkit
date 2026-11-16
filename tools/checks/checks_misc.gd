@@ -5,6 +5,7 @@ const Synth = preload("res://addons/hatchery/audio/synth.gd")
 const Levels = preload("res://addons/hatchery/audio/levels.gd")
 const CueBank = preload("res://addons/hatchery/audio/cue_bank.gd")
 const CueGate = preload("res://addons/hatchery/audio/cue_gate.gd")
+const CheckModule = preload("res://addons/hatchery/testing/check_module.gd")
 const Shapes = preload("res://addons/hatchery/draw/shapes.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
@@ -257,4 +258,17 @@ func check_cue_gate_limits_bursts_and_repeats():
 		Expect.equal(gate.started.hit, 3, "starts are counted"),
 		Expect.truthy(gate.once("e1") and not gate.once("e1") and not gate.once(""), "an event plays once"),
 		Expect.truthy(gate.admit("boom", 10.0) and not gate.admit("boom", 10.5) and gate.admit("boom", 11.0), "an owner's own clock can drive it"),
+	])
+
+
+func check_check_module_gathers_one_verdict():
+	var module := CheckModule.new()
+	module._check("holds", true)
+	module._check("first", false)
+	module._check("second", false, "got 3")
+	var failed: String = module.verdict()
+	module._check("later", true)
+	return Expect.all([
+		Expect.equal(failed, "first; second  (got 3)", "failures are gathered with their detail"),
+		Expect.equal(module.verdict(), "", "a verdict starts the next scenario clean"),
 	])

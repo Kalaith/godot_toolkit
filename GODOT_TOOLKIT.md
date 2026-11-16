@@ -355,6 +355,10 @@ as `tools/capture_title.gd`. Extend it and override `window_size()`,
 `label()` and, for `-- --details`, `details()` (use `main`, `seconds()` and
 `shot(name)`). Exits 1 when a shot fails to save.
 
+**`check_module.gd`**: a base for check modules: `_check(name, ok, detail)`
+gathers failures and `return verdict()` ends a scenario with "" or what
+failed. A game's own base extends it with what its scenarios share.
+
 ## publishing
 
 `publishing/Publisher.ps1` merges the three games' publishers. `publish.json`
