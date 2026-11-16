@@ -15,6 +15,7 @@ const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
 const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const Toasts = preload("res://addons/hatchery/ui/toasts.gd")
+const EngineNotices = preload("res://addons/hatchery/ui/engine_notices.gd")
 
 
 func check_synth_is_seeded_and_loops():
@@ -191,3 +192,17 @@ func check_toasts_hold_fade_and_drop_the_oldest():
 	toasts.free()
 	easing.free()
 	return result
+
+
+func check_engine_notices_cover_the_build():
+	var parts: Array[Dictionary] = EngineNotices.components()
+	var first: Dictionary = parts[0] if not parts.is_empty() else {}
+	var notice: String = EngineNotices.third_party()
+	var ids: PackedStringArray = EngineNotices.component_licence_ids(first)
+	return Expect.all([
+		Expect.truthy(EngineNotices.licence().contains("Godot"), "the engine licence names Godot"),
+		Expect.truthy(not parts.is_empty() and notice.contains(str(first.get("name", "?"))), "the notice lists the components"),
+		Expect.truthy(not ids.is_empty() and not EngineNotices.licence_text(ids[0]).is_empty(), "a component's licences have their text"),
+		Expect.truthy(EngineNotices.component_summary(first).begins_with("Copyright: "), "a component reads as copyright and licence"),
+		Expect.equal(EngineNotices.escape_bbcode("[b]"), "[lb]b]", "brackets are escaped for BBCode"),
+	])

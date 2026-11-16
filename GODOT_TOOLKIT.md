@@ -265,6 +265,13 @@ notice line, more for a stack), drops the oldest first, fades each over its
 last `fade_seconds`, can ease them in (`enter_seconds`, `enter_offset`), and
 frees them when done. Time runs in `_process`; `step(delta)` drives it in checks.
 
+**`engine_notices.gd`**: the licence text a shipped build owes, read from
+`Engine` so it matches the build: `licence()`, `third_party()` (components,
+files, holders, then each licence's text), per-component `component_summary`
+and `component_licence_ids` + `licence_text` for a browsable page,
+`escape_bbcode`, and `write_files(dir)` for the plain-text copies that ship
+beside an executable. The page itself stays the game's.
+
 ## draw
 
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and
