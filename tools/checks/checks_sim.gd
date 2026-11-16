@@ -8,6 +8,7 @@ const Det = preload("res://addons/hatchery/core/det.gd")
 const JsonIO = preload("res://addons/hatchery/core/json_io.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const TickPump = preload("res://addons/hatchery/core/tick_pump.gd")
+const GridPaths = preload("res://addons/hatchery/core/grid_paths.gd")
 
 const PERIODS: Array = [
 	{"id": "morning", "from": 5.0}, {"id": "day", "from": 11.0},
@@ -181,4 +182,23 @@ func check_tick_pump_turns_time_into_ticks():
 		Expect.truthy(stops == 1 and is_equal_approx(after_stop, 0.25), "a step can stop the run and keep the carry"),
 		Expect.equal(reset_inside, 0.0, "a step that resets the pump leaves nothing owed"),
 		Expect.equal(count[0], 10, "every tick ran its step"),
+	])
+
+
+func check_grid_paths_route_around_blocks():
+	var four := GridPaths.new(Rect2i(0, 0, 6, 4))
+	four.block_rect(Rect2i(2, 0, 1, 3))
+	var around: Array[Vector2i] = four.route(Vector2i(0, 0), Vector2i(4, 0))
+	var again: Array[Vector2i] = four.route(Vector2i(0, 0), Vector2i(4, 0))
+	var eight := GridPaths.new(Rect2i(0, 0, 4, 4), true)
+	var diagonal: float = eight.length(Vector2i(0, 0), Vector2i(3, 3))
+	eight.block_rect(Rect2i(-2, 1, 10, 1))
+	return Expect.all([
+		Expect.truthy(around.size() == 10 and around[0] != Vector2i(0, 0) and around.back() == Vector2i(4, 0), "a four-way route goes round the wall, start left out"),
+		Expect.equal(around, again, "the same grid gives the same route"),
+		Expect.truthy(four.route(Vector2i(0, 0), Vector2i(2, 1)).is_empty() and four.route(Vector2i(1, 1), Vector2i(1, 1)).is_empty(), "no route onto a block or to the same tile"),
+		Expect.near(diagonal, 3.0 * sqrt(2.0), 0.001, "eight-way moves cut across"),
+		Expect.truthy(not eight.reachable(Vector2i(0, 0), Vector2i(0, 3)) and eight.length(Vector2i(0, 0), Vector2i(0, 3)) == -1.0, "a full wall leaves no way through"),
+		Expect.equal(four.nearest_walkable(Vector2i(2, 1)), Vector2i(1, 1), "the nearest open cell is found"),
+		Expect.truthy(not four.blocked(Vector2i(9, 9)) and not four.walkable(Vector2i(9, 9)), "outside the grid is neither blocked nor walkable"),
 	])

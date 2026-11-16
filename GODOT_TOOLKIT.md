@@ -121,6 +121,11 @@ calls `step` per full `tick_seconds` in the carry; `step` returning false
 stops early. `max_steps` caps a call, `max_carry` drops a long hitch before
 stepping, `max_backlog` keeps a short backlog after; `alpha()` blends views.
 
+**`grid_paths.gd`**: routes on a tile grid over AStarGrid2D (deterministic).
+`GridPaths.new(region, diagonals)`; `set_blocked`/`block_rect` from the
+game's obstacles; `route(from, to)` (tiles, start left out), `reachable`,
+`length` (diagonal ~1.41), `nearest_walkable`, `walkable`/`blocked`.
+
 ## storage
 
 **`atomic_file.gd`**: the primitives (stage and verify a `.tmp`, rotate to
