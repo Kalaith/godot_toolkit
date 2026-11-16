@@ -8,7 +8,7 @@ extends RefCounted
 ## only the first time. Which events become which cues stays the game's.
 ##
 ## No nodes and no engine clock: the owner advances `clock` (or passes `now`),
-## so headless checks can drive it.
+## so headless checks can drive it. Any unit works if windows and clock agree.
 ##
 ##     var gate := CueGate.new()
 ##     gate.per_cue = 2
@@ -64,8 +64,9 @@ func once(event_id: String) -> bool:
 	return true
 
 
-## A start exactly one window ago no longer counts; the small slack keeps a
-## clock kept in milliseconds (1.8 s from 1800 ms) from rounding just short.
+## A start exactly one window ago no longer counts. The comparison is exact:
+## a game that keeps time in whole milliseconds can pass them as the clock
+## and set the windows in milliseconds too.
 func _prune(times: Array, at: float, window: float) -> void:
-	while not times.is_empty() and at - float(times[0]) >= window - 0.000001:
+	while not times.is_empty() and at - float(times[0]) >= window:
 		times.pop_front()
