@@ -205,6 +205,11 @@ optional path, set `sections`, `words` and `panel_size`, then
 the game's own reactions; `text` and `slider_text` override the defaults;
 `release()` breaks the store's callables on exit.
 
+**`launch_args.gd`**: the game's own options after `--`. `value(name,
+fallback)` for `--name=text`, `int_value(name, fallback)` for whole numbers,
+`has(name)` for a bare `--name`. Each takes an optional list for checks.
+Presentation only; simulation code is handed what it returns.
+
 ## audio
 
 **`synth.gd`**: bound_god's generated sounds (tones with partials and noise,

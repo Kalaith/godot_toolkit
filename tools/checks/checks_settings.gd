@@ -6,6 +6,7 @@ const SettingsPanel = preload("res://addons/hatchery/ui/settings_panel.gd")
 const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const SettingsBundle = preload("res://addons/hatchery/settings/settings_bundle.gd")
+const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 
 
 func check_engine_settings_reach_buses_and_report_sizes():
@@ -83,3 +84,14 @@ func check_settings_bundle_wires_store_engine_and_page():
 	page.free()
 	bundle.release()
 	return result
+
+
+func check_launch_args_read_options_and_flags():
+	var args: Array[String] = ["--seed=42", "--no-save", "--capture=title", "--bad=x1"]
+	return Expect.all([
+		Expect.equal(LaunchArgs.value("capture", "", args), "title", "an option gives its text"),
+		Expect.equal(LaunchArgs.value("out", "default", args), "default", "a missing option gives the fallback"),
+		Expect.equal(LaunchArgs.int_value("seed", -1, args), 42, "a whole number is read"),
+		Expect.equal(LaunchArgs.int_value("bad", -1, args), -1, "a malformed number gives the fallback"),
+		Expect.truthy(LaunchArgs.has("no-save", args) and not LaunchArgs.has("seed", args), "a bare flag is found, an option is not a flag"),
+	])
