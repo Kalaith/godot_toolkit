@@ -18,9 +18,9 @@ const SILENT_DB: float = -80.0
 @export var bus: StringName = &"Master"
 ## Seconds to fade a bed in and the previous one out.
 @export var fade_seconds: float = 1.5
-## Godot's headless dummy driver keeps unconsumed playback instances, so
-## headless runs track beds without playing them.
-var output_enabled: bool = DisplayServer.get_name() != "headless"
+## Godot's Dummy driver (headless runs and silent capture tours) keeps
+## unconsumed playback instances, so those runs track beds without playing them.
+var output_enabled: bool = DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy"
 ## The bed on now ("" when silent).
 var current: String = ""
 var _players: Array[AudioStreamPlayer] = []

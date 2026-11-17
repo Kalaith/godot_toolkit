@@ -12,9 +12,10 @@ extends Node
 
 @export var voices: int = 6
 @export var bus: StringName = &"Master"
-## Godot's headless dummy driver keeps unconsumed playback instances, so
-## headless runs schedule cues (counted in `played`) without playing them.
-var output_enabled: bool = DisplayServer.get_name() != "headless"
+## Godot's Dummy driver (headless runs and silent capture tours) keeps
+## unconsumed playback instances, so those runs schedule cues (counted in
+## `played`) without playing them.
+var output_enabled: bool = DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy"
 ## Cues started, per cue name given to play_limited (for checks and captions).
 var played: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
