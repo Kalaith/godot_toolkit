@@ -26,6 +26,7 @@ by path; none declares a `class_name`.
 | `input/pointer_tap.gd` | — | `scripts/village_input.gd` | — |
 | `draw/shapes.gd` | — | `scripts/draw_shapes.gd` | map/golem drawing |
 | `settings/display.gd` | fullscreen toggle, UI scale | fullscreen, web exit | — |
+| `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (not yet switched over) |
 | `settings/engine_settings.gd` | — | — | `game_settings.gd` (also personal_best, auto_resolved, dreamspire, the_last_hearth) |
 | `ui/settings_host.gd` | — | — | `main.gd` `open_settings`/`close_settings` (also personal_best) |
 | `testing/check_runner.gd`, `testing/expect.gd` | `tools/sim_checks.gd` | — (no tests by policy) | `tools/sim_checks.gd` |
@@ -179,6 +180,16 @@ fingers and focus loss cancel it.
 string choices) plus optional bindings, tolerates files missing newer keys,
 and saves through `JsonSave`. **`display.gd`** answers headless/web/can-quit
 questions and handles fullscreen and UI scale.
+
+**`screen_fit.gd`** gives a real 1920x1080 layout on a 1080p screen instead
+of a 1280x720 one stretched 1.5x: `ScreenFit.watch(get_tree().root)` sets
+`content_scale_size` on every resize, one unit per screen point between
+1280x720 and 1920x1080, scaled up past that, shrunk below. It divides by the
+OS display scale, takes the full and smallest sizes as arguments (a 16:10
+game can floor at 1280x800), and leaves `content_scale_factor` to the
+Interface size. Pair it with a 1920x1080 `canvas_items`/`expand` viewport;
+layout code reads `ScreenFit.layout_size(node)` or `is_wide(node)` and
+follows `resized`.
 
 ```gdscript
 var settings := SettingsStore.new({"master": 1.0, "music": 1.0, "muted": false, "fullscreen": false})

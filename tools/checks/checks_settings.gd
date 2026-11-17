@@ -7,6 +7,7 @@ const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd"
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
 const SettingsBundle = preload("res://addons/hatchery/settings/settings_bundle.gd")
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
+const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 
 
 func check_engine_settings_reach_buses_and_report_sizes():
@@ -94,4 +95,44 @@ func check_launch_args_read_options_and_flags():
 		Expect.equal(LaunchArgs.int_value("seed", -1, args), 42, "a whole number is read"),
 		Expect.equal(LaunchArgs.int_value("bad", -1, args), -1, "a malformed number gives the fallback"),
 		Expect.truthy(LaunchArgs.has("no-save", args) and not LaunchArgs.has("seed", args), "a bare flag is found, an option is not a flag"),
+	])
+
+
+func check_screen_fit_keeps_text_size_and_shows_more_room():
+	var deck := Vector2(1280, 800)
+	return Expect.all([
+		Expect.equal(ScreenFit.layout_for(Vector2(1920, 1080)), Vector2i(1920, 1080), "a 1080p screen is the full layout"),
+		Expect.equal(ScreenFit.layout_for(Vector2(3840, 2160)), Vector2i(1920, 1080), "4K doubles the full layout"),
+		Expect.equal(ScreenFit.layout_for(Vector2(2560, 1440)), Vector2i(1920, 1080), "1440p scales the full layout up"),
+		Expect.equal(ScreenFit.layout_for(Vector2(1600, 900)), Vector2i(1600, 900), "a mid window is one unit per pixel"),
+		Expect.equal(ScreenFit.layout_for(Vector2(1280, 800)), Vector2i(1280, 800), "the Deck keeps its own shape"),
+		Expect.equal(ScreenFit.layout_for(Vector2(960, 540)), Vector2i(1280, 720), "a small window shrinks to the smallest layout"),
+		Expect.equal(ScreenFit.layout_for(Vector2(2560, 1080)), Vector2i(2560, 1080), "an ultrawide shows more room, not bigger text"),
+		Expect.equal(ScreenFit.layout_for(Vector2(2880, 1800), ScreenFit.FULL, ScreenFit.SMALLEST, 2.0), Vector2i(1440, 900), "a Retina laptop lays out in points"),
+		Expect.equal(ScreenFit.layout_for(Vector2(1920, 1080), ScreenFit.FULL, ScreenFit.SMALLEST, 1.5), Vector2i(1280, 720), "a 150% browser tab keeps its text readable"),
+		Expect.equal(ScreenFit.layout_for(Vector2(1024, 640), ScreenFit.FULL, deck), Vector2i(1280, 800), "a game can set a 16:10 floor"),
+		Expect.equal(ScreenFit.layout_for(Vector2(0, 0)), Vector2i.ZERO, "a minimised window changes nothing"),
+	])
+
+
+func check_screen_fit_watches_a_window_once():
+	var window := Window.new()
+	window.size = Vector2i(1600, 900)
+	ScreenFit.watch(window)
+	var first: Vector2i = window.content_scale_size
+	ScreenFit.watch(window)
+	var watchers: int = window.size_changed.get_connections().size()
+	window.size = Vector2i(3840, 2160)
+	window.size_changed.emit()
+	var grown: Vector2i = window.content_scale_size
+	ScreenFit.unwatch(window)
+	window.size = Vector2i(1366, 768)
+	window.size_changed.emit()
+	var after_stop: Vector2i = window.content_scale_size
+	window.free()
+	return Expect.all([
+		Expect.equal(first, Vector2i(1600, 900), "watching fits the window at once"),
+		Expect.equal(watchers, 1, "watching twice keeps one watcher"),
+		Expect.equal(grown, Vector2i(1920, 1080), "a resize refits"),
+		Expect.equal(after_stop, Vector2i(1920, 1080), "unwatch leaves the last layout alone"),
 	])

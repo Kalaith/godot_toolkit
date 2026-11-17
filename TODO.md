@@ -17,6 +17,18 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
 
 ### UI
 
+- [x] **Screen fit** → `settings/screen_fit.gd`. Added and lifted
+  2026-11-18 from spiritwright's `scripts/ui/screen_fit.gd` (commit
+  `4a335a1`); each game's `TODO.md` has a "Screen fit" section pointing
+  here. `watch(window, full, smallest)` sets `content_scale_size` on each
+  resize: one unit per screen point between 1280x720 and 1920x1080, scaled
+  up past 1920x1080, shrunk below 1280x720; `content_scale_factor` stays the
+  Interface size's. Beyond spiritwright's copy: the sizes are arguments
+  (personal_best and small_following may want a 1280x800 floor), it divides
+  by `DisplayServer.screen_get_scale()` as moonlit_burrow does, it refits on
+  `dpi_changed`, a second `watch` replaces the first, and `layout_size` /
+  `is_wide` replace hardcoded 1280x720 reads. No game uses it yet:
+  spiritwright still carries its own copy until it is switched over.
 - [x] **Title backdrop** → `ui/title_backdrop.gd`. A byte-identical 36-line
   `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
   dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
