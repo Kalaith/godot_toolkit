@@ -26,7 +26,7 @@ by path; none declares a `class_name`.
 | `input/pointer_tap.gd` | — | `scripts/village_input.gd` | — |
 | `draw/shapes.gd` | — | `scripts/draw_shapes.gd` | map/golem drawing |
 | `settings/display.gd` | fullscreen toggle, UI scale | fullscreen, web exit | — |
-| `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (not yet switched over) |
+| `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (switched over) |
 | `settings/engine_settings.gd` | — | — | `game_settings.gd` (also personal_best, auto_resolved, dreamspire, the_last_hearth) |
 | `ui/settings_host.gd` | — | — | `main.gd` `open_settings`/`close_settings` (also personal_best) |
 | `testing/check_runner.gd`, `testing/expect.gd` | `tools/sim_checks.gd` | — (no tests by policy) | `tools/sim_checks.gd` |

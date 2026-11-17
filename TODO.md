@@ -27,8 +27,8 @@ Ordered roughly by how many games carry a copy and how alike the copies are.
   (personal_best and small_following may want a 1280x800 floor), it divides
   by `DisplayServer.screen_get_scale()` as moonlit_burrow does, it refits on
   `dpi_changed`, a second `watch` replaces the first, and `layout_size` /
-  `is_wide` replace hardcoded 1280x720 reads. No game uses it yet:
-  spiritwright still carries its own copy until it is switched over.
+  `is_wide` replace hardcoded 1280x720 reads. spiritwright uses it
+  (its commit `aff9cfd`); the other games' TODOs list their moves.
 - [x] **Title backdrop** → `ui/title_backdrop.gd`. A byte-identical 36-line
   `title_backdrop.gd` (same hash) sits in 7 games: auto_resolved, bound_god,
   dreamspire, personal_best, small_following, spiritwright, the_last_hearth.
