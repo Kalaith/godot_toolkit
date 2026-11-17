@@ -50,10 +50,15 @@ func _init(default_values: Dictionary, path: String = "user://settings.json", sc
 	file.noun = "settings"
 	file.block_on_damage = true
 	file.indent = ""
-	# Older schemas differ only in keys, which load already tolerates.
-	file.migrate = func(data: Dictionary) -> Dictionary:
-		data[file.schema_key] = file.version
-		return data
+	# A bound method, not a lambda: a lambda would hold this store alive
+	# through its own file and leak both at exit.
+	file.migrate = _migrate
+
+
+## Older schemas differ only in keys, which load already tolerates.
+func _migrate(data: Dictionary) -> Dictionary:
+	data[file.schema_key] = file.version
+	return data
 
 
 func load_settings() -> void:
