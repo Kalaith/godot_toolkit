@@ -44,11 +44,15 @@ func tour() -> void:
 
 
 func _run() -> void:
+	# Shots need exact sizes: a game that starts maximized or full screen
+	# would otherwise keep the screen's size, or fall back to its restore size
+	# on the first resize.
+	root.mode = Window.MODE_WINDOWED
 	# Set once the window exists: a size set in _init is overwritten when the
 	# project's window is created.
 	if requested_size.x > 0 and requested_size.y > 0:
 		root.size = requested_size
-		await frames(2)
+	await frames(2)
 	await tour()
 	print("Saved %d capture(s) to %s" % [shots.size(), ProjectSettings.globalize_path(out_dir)])
 	quit(0)

@@ -51,6 +51,12 @@ func _initialize() -> void:
 
 
 func _capture() -> void:
+	# A game that starts maximized or full screen keeps the screen's size
+	# until it is windowed; the shot needs the game's capture size.
+	root.mode = Window.MODE_WINDOWED
+	root.size = window_size()
+	await process_frame
+	await process_frame
 	var scene: PackedScene = load(str(ProjectSettings.get_setting("application/run/main_scene")))
 	main = scene.instantiate()
 	root.add_child(main)
