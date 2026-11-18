@@ -22,6 +22,8 @@ const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
 
 var out_dir: String = CapturePaths.directory()
 var shots: Array[String] = []
+## The window asked for with --size; zero keeps the project's own size.
+var requested_size := Vector2i.ZERO
 
 
 func _init() -> void:
@@ -29,7 +31,7 @@ func _init() -> void:
 		if argument.begins_with("--size="):
 			var parts: PackedStringArray = argument.trim_prefix("--size=").split("x")
 			if parts.size() == 2:
-				root.size = Vector2i(int(parts[0]), int(parts[1]))
+				requested_size = Vector2i(int(parts[0]), int(parts[1]))
 		elif not argument.begins_with("--"):
 			out_dir = argument
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -42,6 +44,11 @@ func tour() -> void:
 
 
 func _run() -> void:
+	# Set once the window exists: a size set in _init is overwritten when the
+	# project's window is created.
+	if requested_size.x > 0 and requested_size.y > 0:
+		root.size = requested_size
+		await frames(2)
 	await tour()
 	print("Saved %d capture(s) to %s" % [shots.size(), ProjectSettings.globalize_path(out_dir)])
 	quit(0)
