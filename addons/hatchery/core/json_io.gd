@@ -43,6 +43,26 @@ static func from_bytes(data: PackedByteArray) -> Variant:
 	return parse(data.get_string_from_utf8())
 
 
+## `value` with every whole float (JSON's 3.0 for a written 3) turned back
+## into an int, through nested dictionaries and arrays. For data read back
+## from disk that must be sent or compared as integers (counts, seconds, ids);
+## fractional numbers, strings and the structure are left as they are.
+static func whole_numbers(value: Variant) -> Variant:
+	if value is float and is_finite(value) and value == floorf(value) and absf(value) < 9.0e15:
+		return int(value)
+	if value is Dictionary:
+		var result: Dictionary = {}
+		for key: Variant in value:
+			result[key] = whole_numbers(value[key])
+		return result
+	if value is Array:
+		var list: Array = []
+		for item: Variant in value:
+			list.append(whole_numbers(item))
+		return list
+	return value
+
+
 ## Every `*.json` file directly in `folder`, sorted by name so merges are stable.
 static func files_in(folder: String) -> Array[String]:
 	var result: Array[String] = []

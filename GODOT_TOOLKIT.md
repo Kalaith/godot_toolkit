@@ -31,6 +31,7 @@ by path; none declares a `class_name`.
 | `ui/settings_host.gd` | — | — | `main.gd` `open_settings`/`close_settings` (also personal_best) |
 | `testing/check_runner.gd`, `testing/expect.gd` | `tools/sim_checks.gd` | — (no tests by policy) | `tools/sim_checks.gd` |
 | `testing/capture_runner.gd`, `testing/capture_paths.gd` | `presentation/capture*.gd` | — | `tools/capture.gd` |
+| `telemetry/` (Hatchery Signals) | — | — | — (one_more_upgrade's `analytics_client.gd`, switched over) |
 | `publishing/Publisher.ps1` | `tools/publishing/Publisher.ps1` | `tools/publishing/Publisher.ps1` | `tools/publishing/Publisher.ps1` |
 
 bound_god uses publishing, balance, the text catalog, JSON and data-rule
@@ -55,6 +56,10 @@ adopting everything.
 **`json_io.gd`** reads JSON without console noise and tells "absent" (null)
 from "empty". `read_object(path, errors, schema_version)` returns `{}` and
 records a message for a missing, non-object or wrong-schema file.
+
+`whole_numbers(value)` turns JSON's whole floats back into ints through nested
+dictionaries and arrays, for data read back from disk that must be sent or
+compared as integers.
 
 **`data_rules.gd`** has predicates (`finite`, `whole`, `integer_in`,
 `fraction`, `nonempty`, `is_vec2`) and an error collector for catalog
@@ -375,6 +380,44 @@ as `tools/capture_title.gd`. Extend it and override `window_size()`,
 **`check_module.gd`**: a base for check modules: `_check(name, ok, detail)`
 gathers failures and `return verdict()` ends a scenario with "" or what
 failed. A game's own base extends it with what its scenarios share.
+
+## telemetry
+
+Anonymous play statistics for Hatchery Signals (`apps/game_analytics` in the
+WebHatchery repo; its `docs/EVENT_CONTRACT.md` is the contract). Every game
+reports to the live portal, `https://webhatchery.au/game_analytics`, from
+local, preview and production builds alike; each batch says where it came
+from (`dev`, `preview`, `itch`, `webhatchery`, `steam`, `desktop`).
+
+**`signals_client.gd`**: the Node a game adds once per launch. `start(config_path,
+allowed, on, steam)`, then `set_enabled(on)` from the opt-out setting (key
+`SETTING_KEY`, English label `SETTING_LABEL`), `milestone(name)`,
+`milestone_once(name)` (once per installation), `run_started(report)` /
+`run_ended(report)` / `run_seconds()`, `demo_completed()`,
+`full_game_clicked()` and `game_completed()`. Sessions, minute heartbeats of
+active play (real time, window focused, playing or input in the last 45 s) and
+the session end are automatic. Reports failing `report_rules.gd` are dropped
+with `push_error`. Set `ids_path`, `queue_path` or `endpoint_override` before
+`start()` in checks; `queued` and `batch_sent` signals report what happened.
+
+**`signals_config.gd`**: reads and checks the game's `data/analytics.json`
+(`schema_version`, https `endpoint`, `game` slug, `write_key`, which must match
+`GAME_WRITE_KEYS_JSON` in the portal's backend `.env`); `allowed()` is false
+headless and with `--no-save` or `--no-analytics`; `platform()`, `version()`,
+`source(steam)`.
+
+**`signals_queue.gd`**: batches of 25, one in flight, retry after 15 s doubling
+to 10 min, 4xx (not 429) dropped, run reports, milestones and the session end
+kept in user:// until delivered. No network or scene tree of its own: the
+client passes a `send` Callable, so checks drive it offline.
+
+**`report_rules.gd`**: `problems(data)`, the portal's rules for an event's
+`data` (snake_case keys, ints, floats, bools or id-like strings, one level of
+nesting, 8 KB). Keep it in step with the portal's `EventDataValidator.php`.
+
+What stays in a game: what its reports hold (built from its own state, ids
+only), where it calls the client, its milestone names and where the toggle
+sits in its settings.
 
 ## publishing
 
