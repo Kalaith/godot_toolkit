@@ -401,8 +401,8 @@ with `push_error`. Set `ids_path`, `queue_path` or `endpoint_override` before
 `start()` in checks; `queued` and `batch_sent` signals report what happened.
 
 **`signals_config.gd`**: reads and checks the game's `data/analytics.json`
-(`schema_version`, https `endpoint`, `game` slug, `write_key`, which must match
-`GAME_WRITE_KEYS_JSON` in the portal's backend `.env`); `allowed()` is false
+(`schema_version`, https `endpoint`, `game` slug, `write_key`, the key the portal's
+Games page gave when the game was registered); `allowed()` is false
 headless and with `--no-save` or `--no-analytics`; `platform()`, `version()`,
 `source(steam)`.
 

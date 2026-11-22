@@ -9,7 +9,7 @@ extends RefCounted
 ##         "schema_version": 1,
 ##         "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
 ##         "game": "<the game's slug in the portal>",
-##         "write_key": "<the intake key in the portal's GAME_WRITE_KEYS_JSON>"
+##         "write_key": "<the key from the portal's Games page (<portal>/games)>"
 ##     }
 ##
 ## The key ships in the build; it identifies the game, it is not a secret.
