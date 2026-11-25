@@ -67,6 +67,7 @@ func check_ui_kit_and_settings_panel_build():
 	palette.set_accessibility(false, false)
 	var store := SettingsStore.new({"master": 0.5, "muted": true, "size": 0.5, "quality": "high"})
 	store.choices = {"quality": ["low", "high"]}
+	store.ranges["size"] = Vector2(0.5, 1.5)
 	store.save_enabled = false
 	store.keys = KeyBindings.new({"jump": "Jump"})
 	store.load_settings()
@@ -86,6 +87,7 @@ func check_ui_kit_and_settings_panel_build():
 	page.sliders.master.value_changed.emit(80.0)
 	var master_readout: String = page.readouts.master.text
 	page.sliders.size.drag_started.emit()
+	var size_span := Vector2(page.sliders.size.min_value, page.sliders.size.max_value)
 	page.sliders.size.value = 90.0
 	page.sliders.size.value_changed.emit(90.0)
 	var size_mid_drag: float = store.values.size
@@ -103,6 +105,7 @@ func check_ui_kit_and_settings_panel_build():
 		Expect.equal(master_readout, "80%", "a slider reads out its value"),
 		Expect.truthy(size_mid_drag == 0.5 and size_readout == "x1.8", "a release-committed slider only reads out while dragged"),
 		Expect.equal(store.values.size, 0.9, "and commits when the drag ends"),
+		Expect.equal(size_span, Vector2(50, 150), "a slider spans its setting's range"),
 		Expect.equal(page.key_buttons.jump[0].text, "Space", "key buttons name their keys"),
 		Expect.equal(shown_choice, "High", "a choice shows the stored value"),
 		Expect.equal(store.values.quality, "low", "and picking one edits the store"),

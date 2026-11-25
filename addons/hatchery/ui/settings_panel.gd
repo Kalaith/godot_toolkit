@@ -149,6 +149,10 @@ func _build_general() -> void:
 			name_label.custom_minimum_size.x = 220
 			row.add_child(name_label)
 			var slider: HSlider = ui.slider(func(value: float) -> void: _slide(str(key), value))
+			# A setting with its own range (an interface size of 0.75-1.5) slides over it.
+			var span: Vector2 = store.ranges.get(key, Vector2(0.0, 1.0))
+			slider.min_value = span.x * 100.0
+			slider.max_value = span.y * 100.0
 			slider.drag_started.connect(func() -> void: _dragging = str(key))
 			slider.drag_ended.connect(func(_changed: bool) -> void: _release(str(key)))
 			row.add_child(slider)
