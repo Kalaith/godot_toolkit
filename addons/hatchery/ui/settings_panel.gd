@@ -14,10 +14,15 @@ extends Control
 ##     page.applied.connect(func(_key): push_settings_to_engine())
 ##     add_child(page)
 ##
+## A section may also list "choices" (setting keys the store limits to a few
+## text values, `store.choices[key]`, shown as a drop-down) and "notes" (text
+## keys shown as help under the choices). Rows come in that order: sliders,
+## choices, notes, toggles.
+##
 ## Every word goes through `text` (Callable(key, english) -> String) so a game
 ## can serve it from its catalog; without one the English fallback shows.
-## Keys used: the section titles, "setting_<key>", "action_<action>", and the
-## "settings_*" keys in ENGLISH.
+## Keys used: the section titles and notes, "setting_<key>", "<key>_<value>"
+## for each choice, "action_<action>", and the "settings_*" keys in ENGLISH.
 signal close_requested
 signal title_requested
 signal exit_requested
@@ -45,7 +50,8 @@ const ENGLISH: Dictionary = {
 
 var store: RefCounted
 var ui: UiKit
-## [{"title": key, "sliders": [setting keys], "toggles": [setting keys]}, ...]
+## [{"title": key, "sliders": [setting keys], "choices": [setting keys],
+##   "notes": [text keys], "toggles": [setting keys]}, ...]
 var sections: Array = []
 ## Callable(key: String, english: String) -> String.
 var text: Callable = Callable()
@@ -71,6 +77,7 @@ var close_button: Button
 var sliders: Dictionary = {}
 var readouts: Dictionary = {}
 var toggles: Dictionary = {}
+var choices: Dictionary = {}
 var key_buttons: Dictionary = {}
 var pad_buttons: Dictionary = {}
 var capture_action: String = ""
@@ -152,10 +159,33 @@ func _build_general() -> void:
 			row.add_child(readout)
 			readouts[key] = readout
 			rows.add_child(row)
+		for key in section.get("choices", []):
+			rows.add_child(_choice_row(str(key)))
+		for note in section.get("notes", []):
+			rows.add_child(ui.wrapped(_t(str(note)), ui.palette.body_size - 2))
 		for key in section.get("toggles", []):
 			var toggle: CheckButton = ui.toggle(_t("setting_" + key, str(key).capitalize()), func(on: bool) -> void: _set_value(str(key), on))
 			rows.add_child(toggle)
 			toggles[key] = toggle
+
+
+## A named drop-down over the store's allowed values for `key`.
+func _choice_row(key: String) -> HBoxContainer:
+	var row: HBoxContainer = ui.hbox(14)
+	var name_label: Label = ui.label(_t("setting_" + key, key.capitalize()))
+	name_label.custom_minimum_size.x = 220
+	row.add_child(name_label)
+	var picker := OptionButton.new()
+	picker.focus_mode = Control.FOCUS_ALL
+	picker.custom_minimum_size = Vector2(240, ui.palette.control_height - 8)
+	picker.add_theme_font_size_override("font_size", ui.palette.body_size)
+	var allowed: Array = store.choices.get(key, [])
+	for value in allowed:
+		picker.add_item(_t(key + "_" + str(value), str(value).capitalize()))
+	picker.item_selected.connect(func(index: int) -> void: _set_value(key, str(allowed[index])))
+	row.add_child(picker)
+	choices[key] = picker
+	return row
 
 
 func _build_controls() -> void:
@@ -219,6 +249,8 @@ func refresh() -> void:
 		readouts[key].text = _slider_text(str(key), float(store.values[key]))
 	for key in toggles:
 		toggles[key].set_pressed_no_signal(bool(store.values[key]))
+	for key in choices:
+		choices[key].select(maxi(store.choices.get(key, []).find(store.values[key]), 0))
 	for action in key_buttons:
 		for slot in range(KeyBindings.SLOTS):
 			var waiting: bool = capture_action == action and capture_slot == slot and not capture_pad

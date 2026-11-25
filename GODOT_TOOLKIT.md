@@ -308,7 +308,8 @@ close, optional Title and Exit (disabled on the web). Each word goes through
 `text: Callable(key, english)`. Each slider reads out its value (a
 percentage, or `slider_text: Callable(key, value)`), and keys listed in
 `commit_on_release` (a UI scale) apply when the drag ends rather than
-resizing the page under the pointer.
+resizing the page under the pointer. A section's `choices` are drop-downs over
+`store.choices[key]` (a graphics tier), and its `notes` are help lines.
 
 **`screen_switcher.gd`**: whole-screen swaps with a Back target per screen
 (spiritwright's `_swap`). **`focus.gd`**: focus the first control on show and
