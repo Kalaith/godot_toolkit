@@ -358,7 +358,8 @@ stars, outlines, rounded rectangles, idle bob.
 
 **`check_runner.gd`**: the headless scenario runner (bound_god's design):
 modules of `check_*` methods returning `""` or a message, `--only=`,
-`--module=`, `--long`, exit code for CI.
+`--module=`, `--long`, exit code for CI. Modules run on the first frame, so a
+check can reach the scene tree through `Engine.get_main_loop()`.
 
 ```gdscript
 extends "res://addons/hatchery/testing/check_runner.gd"

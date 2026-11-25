@@ -15,12 +15,19 @@ extends SceneTree
 ##
 ## Keep check methods untyped: a runtime error then returns null, which fails,
 ## where a typed `-> String` would silently return "" and pass.
+##
+## Modules run once the main loop is up, so a check can reach the scene tree
+## through `Engine.get_main_loop()` (its root is in the tree).
 
 var failures: int = 0
 var count: int = 0
 
 
-func _init() -> void:
+func _initialize() -> void:
+	_run_all.call_deferred()
+
+
+func _run_all() -> void:
 	var only: String = ""
 	var module_only: String = ""
 	var long: bool = false
