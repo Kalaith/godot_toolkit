@@ -25,6 +25,7 @@ var panel_share := Vector2(0.74, 0.84)
 var close_action: String = "ui_cancel"
 var back_button: Button
 var licence_view: RichTextLabel
+var _panel: PanelContainer
 var _focus_before: Control = null
 
 
@@ -50,8 +51,10 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel: PanelContainer = ui.panel(0.98, 24)
-	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
-	panel.custom_minimum_size = screen * panel_share
+	_panel = panel
+	_fit_panel()
+	# Follows the window: full screen or a drag-resize keeps the panel's share.
+	resized.connect(_fit_panel)
 	center.add_child(panel)
 	var column: VBoxContainer = ui.vbox(10)
 	panel.add_child(column)
@@ -79,6 +82,16 @@ func _ready() -> void:
 	column.add_child(licence_view)
 	if is_inside_tree():
 		back_button.grab_focus.call_deferred()
+
+
+## Sizes the panel to its share of the page (the screen before the page has a size).
+func _fit_panel() -> void:
+	if _panel == null:
+		return
+	var screen: Vector2 = size
+	if screen.x <= 0.0 or screen.y <= 0.0:
+		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	_panel.custom_minimum_size = (screen * panel_share).floor()
 
 
 ## Every notice the page shows, as plain text (also what a build can ship).

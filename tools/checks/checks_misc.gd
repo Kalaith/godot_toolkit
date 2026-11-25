@@ -292,3 +292,24 @@ func check_credits_page_carries_the_engine_notices():
 	])
 	host.free()
 	return result
+
+
+func check_credits_panel_follows_the_page_size():
+	var host := Control.new()
+	var page: Control = CreditsPage.open(host, null)
+	page._ready()
+	# Outside a tree the full-rect anchors would fight a set size.
+	page.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	page.size = Vector2(1000, 500)
+	page._fit_panel()
+	var wide: Vector2 = page._panel.custom_minimum_size
+	page.size = Vector2(600, 400)
+	page._fit_panel()
+	var narrow: Vector2 = page._panel.custom_minimum_size
+	var result: String = Expect.all([
+		Expect.equal(wide, (Vector2(1000, 500) * page.panel_share).floor(), "the panel takes its share of the page"),
+		Expect.equal(narrow, (Vector2(600, 400) * page.panel_share).floor(), "a smaller window shrinks it again"),
+		Expect.truthy(page.resized.is_connected(page._fit_panel), "the page refits on every resize"),
+	])
+	host.free()
+	return result
