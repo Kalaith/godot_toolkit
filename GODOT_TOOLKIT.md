@@ -36,9 +36,11 @@ by path; none declares a `class_name`.
 
 bound_god uses publishing, balance, the text catalog, JSON and data-rule
 helpers, bindings and the settings store, the slot store, synth and voice
-pool, and the check runner; it keeps its own UI style, settings screen,
-captures and simulation randomness. small_following and spiritwright have not
-been changed. Adopting it is per game and per module; nothing here requires
+pool, the check runner, the capture runner, the palette and kit (its
+`style.gd` builds on them) and the settings panel; it keeps its own simulation
+randomness. small_following's settings page is the toolkit's panel;
+spiritwright, moonlit_burrow and dreamspire build their `style.gd` on the
+palette and kit. Adopting it is per game and per module; nothing here requires
 adopting everything.
 
 ## Ownership rules
