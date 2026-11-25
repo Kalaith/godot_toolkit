@@ -369,7 +369,7 @@ func modules() -> Array[String]:
 **`expect.gd`**: `all`, `truthy`, `equal`, `near`, `contains`,
 `deterministic(run, seed)`, `scratch_path(name)`. **`capture_runner.gd`**:
 scripted screenshot tours (`open_scene`, `frames`, `seconds`, `shot`), writing
-flat `<name>.png` files to `docs/verification/`. **`capture_paths.gd`**:
+flat `<name>.png` files to `docs/verification/` (exit 1 when a shot fails). **`capture_paths.gd`**:
 `CapturePaths.file(label)` is that folder's one path rule, for captures made
 outside the runner. **`parse_runner.gd`**: loads every script under the folders
 a game lists (`folders()`), so a parse error fails even where nothing runs the

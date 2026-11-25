@@ -16,12 +16,14 @@ extends SceneTree
 ## Shots are written flat to the game's docs/verification/ (see capture_paths.gd)
 ## as stable `<name>.png`, overwriting the previous capture of the same screen.
 ## A game does not pass an output directory; one is accepted only for checks of
-## this runner itself.
+## this runner itself. Exits 1 when any shot could not be saved.
 
 const CapturePaths = preload("res://addons/hatchery/testing/capture_paths.gd")
 
 var out_dir: String = CapturePaths.directory()
 var shots: Array[String] = []
+## Set when a shot could not be saved; the run then exits 1.
+var failed: bool = false
 ## The window asked for with --size; zero keeps the project's own size.
 var requested_size := Vector2i.ZERO
 
@@ -55,7 +57,7 @@ func _run() -> void:
 	await frames(2)
 	await tour()
 	print("Saved %d capture(s) to %s" % [shots.size(), ProjectSettings.globalize_path(out_dir)])
-	quit(0)
+	quit(1 if failed else 0)
 
 
 ## Instantiates `path` under the root and waits for it to settle.
@@ -82,6 +84,7 @@ func shot(name: String) -> String:
 	var error: Error = root.get_texture().get_image().save_png(path)
 	if error != OK:
 		push_error("Could not save capture " + path)
+		failed = true
 		return ""
 	shots.append(path)
 	return path
