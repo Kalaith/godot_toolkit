@@ -131,6 +131,28 @@ func check_data_files_index_and_report_problems():
 	])
 
 
+func check_data_files_join_split_catalogs_and_number_ids():
+	var low: String = Expect.scratch_path("data_files_low.json")
+	var high: String = Expect.scratch_path("data_files_high.json")
+	var stale: String = Expect.scratch_path("data_files_stale.json")
+	FileAccess.open(low, FileAccess.WRITE).store_string(JSON.stringify({
+		"schema_version": 1, "title": "low", "blocks": [{"id": 0, "name": "air"}, {"id": 3, "name": "stone"}]}))
+	FileAccess.open(high, FileAccess.WRITE).store_string(JSON.stringify({
+		"schema_version": 1, "title": "high", "blocks": [{"id": 7, "name": "gold"}], "extra": true}))
+	FileAccess.open(stale, FileAccess.WRITE).store_string(JSON.stringify({"schema_version": 0, "blocks": []}))
+	var data := DataFiles.new({"blocks": [low, high], "broken": [low, stale]}, 1)
+	var joined: Dictionary = data.file("blocks")
+	return Expect.all([
+		Expect.equal(data.ids("blocks", "blocks"), [0, 3, 7], "lists joined in path order, ids as ints"),
+		Expect.equal(data.find("blocks", "blocks", 3).get("name"), "stone", "an int finds a JSON number id"),
+		Expect.equal(data.find("blocks", "blocks", 7.0).get("name"), "gold", "and so does a whole float"),
+		Expect.equal(joined.get("title"), "low", "other keys come from the first file"),
+		Expect.truthy(joined.get("extra", false), "or the first that has them"),
+		Expect.equal(data.file("broken"), {}, "one unusable part makes the catalog unusable"),
+		Expect.equal(data.errors.size(), 1, "and is reported: " + str(data.errors)),
+	])
+
+
 func check_generator_position_survives_json():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 987654321987

@@ -120,6 +120,9 @@ while applying wait for the next batch.
 **`data_files.gd`** is a registry of a game's JSON catalogs: each file read
 once and checked for its `schema_version`, problems collected (never
 defaulted away) in `errors`, and `find`/`has_id`/`ids` lookups by `"id"`.
+A catalog kept in several files registers a list of paths: lists under the
+same key are joined in path order, other keys come from the first file that
+has them. Whole-number ids (JSON's 3.0) are indexed and found as ints.
 Shape rules stay with the game, written with `DataRules`.
 
 **`tick_pump.gd`**: frame time into whole ticks. `run(scaled_seconds, step)`
