@@ -6,7 +6,7 @@ only; rules, content, art and text stay in the games.
 
 ## To check
 
-- [ ] **Pad A does not press focused buttons in five games.** Godot 4.7's
+- [ ] **Pad A does not press focused buttons in four games.** Godot 4.7's
   default `ui_accept` is Enter, keypad Enter and Space only, so a pad can move
   focus but never press a button unless the project adds joypad button 0 to
   `ui_accept` (dreamspire, moonlit_burrow, spiritwright, the_enchanters_ledger
@@ -14,8 +14,8 @@ only; rules, content, art and text stay in the games.
   auto_resolved, dead_end_town, one_more_upgrade and personal_best already had
   it). Still without, each with A on a game action: bound_god (`jump`),
   dawn_kingdom (`interact`, Speak), definitely_not_a_mimic (`revert`,
-  `attract`, `chomp`), small_following (`next_round`) and the_last_hearth
-  (`interact`). Where A is also a game action, check a focused button and the
+  `attract`, `chomp`), small_following (`next_round`). the_last_hearth took it on 26 November too (A is also
+  `interact`; its talk guard keeps one press from doing both). Where A is also a game action, check a focused button and the
   action do not both fire on one press before adding it; a toolkit helper
   (input/) that adds it at startup would keep project files out of it.
 
