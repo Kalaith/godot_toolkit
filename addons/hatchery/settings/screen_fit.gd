@@ -16,7 +16,9 @@ extends RefCounted
 ## `window/stretch/mode="canvas_items"` and `window/stretch/aspect="expand"`.
 ## Only `content_scale_size` is written: `content_scale_factor` stays free for
 ## the player's Interface size (`Display.set_ui_scale`), which multiplies on
-## top.
+## top. The fit allows for that factor, so a larger Interface size makes text
+## bigger only while the layout keeps at least `smallest` of room; at the
+## smallest window it has no further effect rather than cutting the edges off.
 ##
 ##     const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 ##     ScreenFit.watch(get_tree().root)                      # 16:9 games
@@ -63,7 +65,7 @@ static func fit(window: Window, full: Vector2 = FULL, smallest: Vector2 = SMALLE
 	if window == null:
 		return
 	var density: float = screen_density(window) if use_density else 1.0
-	var layout: Vector2i = layout_for(Vector2(window.size), full, smallest, density)
+	var layout: Vector2i = scale_size_for(Vector2(window.size), window.content_scale_factor, full, smallest, density)
 	if layout != Vector2i.ZERO and window.content_scale_size != layout:
 		window.content_scale_size = layout
 
@@ -80,6 +82,18 @@ static func layout_for(pixels: Vector2, full: Vector2 = FULL, smallest: Vector2 
 	elif points.x < smallest.x or points.y < smallest.y:
 		points_per_unit = minf(points.x / smallest.x, points.y / smallest.y)
 	return Vector2i((points / points_per_unit).round())
+
+
+## The `content_scale_size` for a window `pixels` big whose Interface size is
+## `factor`: the layout `layout_for` picks for a screen `factor` times denser,
+## multiplied back up by `factor`, so what the engine shows after the factor
+## (the visible rect) is never smaller than `smallest`. At factor 1 it is
+## `layout_for` itself.
+static func scale_size_for(pixels: Vector2, factor: float, full: Vector2 = FULL, smallest: Vector2 = SMALLEST, density: float = 1.0) -> Vector2i:
+	if not is_finite(factor) or factor <= 0.0:
+		factor = 1.0
+	var visible: Vector2i = layout_for(pixels / factor, full, smallest, density)
+	return Vector2i((Vector2(visible) * factor).round())
 
 
 ## The OS display scale of the screen `window` is on, never below 1.

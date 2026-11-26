@@ -112,6 +112,10 @@ func check_screen_fit_keeps_text_size_and_shows_more_room():
 		Expect.equal(ScreenFit.layout_for(Vector2(1920, 1080), ScreenFit.FULL, ScreenFit.SMALLEST, 1.5), Vector2i(1280, 720), "a 150% browser tab keeps its text readable"),
 		Expect.equal(ScreenFit.layout_for(Vector2(1024, 640), ScreenFit.FULL, deck), Vector2i(1280, 800), "a game can set a 16:10 floor"),
 		Expect.equal(ScreenFit.layout_for(Vector2(0, 0)), Vector2i.ZERO, "a minimised window changes nothing"),
+		Expect.equal(ScreenFit.scale_size_for(Vector2(1600, 900), 1.0), Vector2i(1600, 900), "at 100% the size is the layout"),
+		Expect.equal(ScreenFit.scale_size_for(Vector2(1920, 1080), 1.25), Vector2i(1920, 1080), "125% at 1080p shows 1536x864 of room"),
+		Expect.equal(ScreenFit.scale_size_for(Vector2(1280, 720), 1.25), Vector2i(1600, 900), "125% at the smallest window still shows 1280x720"),
+		Expect.equal(ScreenFit.scale_size_for(Vector2(1280, 720), 0.85), Vector2i(1280, 720), "85% shows more room"),
 	])
 
 

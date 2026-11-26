@@ -42,6 +42,12 @@ static func toggle_fullscreen() -> bool:
 static func set_ui_scale(tree: SceneTree, factor: float) -> void:
 	if tree != null and tree.root != null and is_finite(factor) and factor > 0.0:
 		tree.root.content_scale_factor = factor
+		# A watched window refits so the new factor never pushes the layout
+		# below its smallest size (screen_fit.gd).
+		if tree.root.has_meta("hatchery_screen_fit"):
+			var refit: Callable = tree.root.get_meta("hatchery_screen_fit")
+			if refit.is_valid():
+				refit.call()
 
 
 ## Maps a 0..1 setting onto [minimum, maximum], e.g. 85 % .. 150 % UI size.
