@@ -4,6 +4,20 @@ Outstanding agent tasks only. Finished lifts and settled "leave it" calls are
 in git history. The rule from AGENTS.md applies: two or more games, mechanism
 only; rules, content, art and text stay in the games.
 
+## To check
+
+- [ ] **Pad A does not press focused buttons in eight games.** Godot 4.7's
+  default `ui_accept` is Enter, keypad Enter and Space only, so a pad can move
+  focus but never press a button unless the project adds joypad button 0 to
+  `ui_accept` (dreamspire and moonlit_burrow did on 26 November; auto_resolved,
+  dead_end_town, one_more_upgrade and personal_best already had it). Still
+  without: bound_god (A is `jump`), dawn_kingdom, definitely_not_a_mimic (A is
+  `revert`/`attract`/`chomp`), small_following (A is `next_round`),
+  spiritwright, the_enchanters_ledger, the_last_hearth (A is `interact`) and
+  tiny_gods. Where A is also a game action, check a focused button and the
+  action do not both fire on one press before adding it; a toolkit helper
+  (input/) that adds it at startup would keep project files out of it.
+
 ## Adoption (each needs an explicit request for that game)
 
 The toolkit already has these; the games still carry their own.
