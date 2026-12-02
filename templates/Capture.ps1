@@ -11,7 +11,10 @@
     [hatchery]
     capture/size="1600x900"
     capture/args="--seed=12"
+    capture/screens_tour="res://tools/capture_quick.gd"
   Without them the capture uses the project's viewport size (its design size).
+  -Screens a,b runs the game's screens tour (capture/screens_tour) with
+  --screens=a,b: a quick capture of just the screens a change touches.
   The game always receives --no-save and --size=<WxH> after --.
 
   A copy of the toolkit's templates/Capture.ps1, kept in the game's tools/ by
@@ -19,10 +22,12 @@
 .EXAMPLE
   .\tools\Capture.ps1
   .\tools\Capture.ps1 -Tour res://tools/capture_settings.gd
-  .\tools\Capture.ps1 -Resolution 1280x720 -GameArgs '--text-size=large'
+  .\tools\Capture.ps1 -Screens lab,shop -GameArgs '--text-size=1'
+  .\tools\Capture.ps1 -Resolution 1280x720
 #>
 param(
     [string]$Tour = 'res://tools/capture.gd',
+    [string[]]$Screens = @(),
     [string]$Resolution = '',
     [string[]]$GameArgs = @(),
     [string]$GodotExe = ''
@@ -47,6 +52,11 @@ if ($Resolution -notmatch '^\d+x\d+$') { throw "Capture size must be WIDTHxHEIGH
 $fixed = Get-ProjectValue 'capture/args'
 $extra = @()
 if ($fixed) { $extra += $fixed -split '\s+' | Where-Object { $_ } }
+if ($Screens.Count -gt 0) {
+    $Tour = Get-ProjectValue 'capture/screens_tour'
+    if (-not $Tour) { throw 'This game has no screens tour: set [hatchery] capture/screens_tour in project.godot, or pass -Tour.' }
+    $extra += '--screens=' + ($Screens -join ',')
+}
 $extra += $GameArgs
 
 if (-not $GodotExe) {

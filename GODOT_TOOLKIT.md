@@ -398,7 +398,9 @@ launching Godot directly: it places the window off-screen with no audio, so
 captures never take the user's screen, mouse or focus. `-Tour
 res://tools/capture_<topic>.gd` picks a focused tour; the game's one size and
 fixed arguments sit in project.godot (`[hatchery]` `capture/size="1600x900"`,
-`capture/args="--seed=12"`), else its viewport size. **`parse_runner.gd`**: loads every script under the folders
+`capture/args="--seed=12"`), else its viewport size. A game with a quick
+screens tour names it (`capture/screens_tour`) and `-Screens lab,shop` runs it
+with `--screens=lab,shop`; `-GameArgs` passes anything else. **`parse_runner.gd`**: loads every script under the folders
 a game lists (`folders()`), so a parse error fails even where nothing runs the
 script yet; a game's `tools/parse_all.gd` is four lines.
 
