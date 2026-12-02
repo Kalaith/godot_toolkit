@@ -53,6 +53,26 @@ func load_and_apply() -> void:
 	apply_all()
 
 
+## `load_and_apply` for a game that is played, defaults with saving off for a
+## check or capture script: those never read, apply or overwrite the player's
+## file (a saved full screen or rebinding would spoil a capture). Call this
+## at start in place of `load_and_apply`.
+func start() -> void:
+	if is_scripted(engine.tree):
+		store.save_enabled = false
+		store.use_defaults()
+		store.apply_bindings()
+		apply_all()
+	else:
+		load_and_apply()
+
+
+## True when the running SceneTree is a script (a check runner, a capture
+## tour), not the game as played.
+static func is_scripted(scene_tree: SceneTree) -> bool:
+	return scene_tree != null and scene_tree.get_script() != null
+
+
 func apply_all() -> void:
 	engine.apply_all()
 	if after_apply.is_valid():

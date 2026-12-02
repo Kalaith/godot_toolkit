@@ -172,3 +172,20 @@ static func hint(action: String) -> String:
 		if event is InputEventKey:
 			return key_name(event.physical_keycode)
 	return ""
+
+
+## `text` with each `{key:<action>}` replaced by the key bound to that action
+## now, so a lesson or prompt never names a key the player has rebound. An
+## action with no key shows its own name. Pass catalog labels through it
+## (after TextCatalog's `label`/`format`) and write keys only this way.
+static func fill_hints(text: String) -> String:
+	var at: int = text.find("{key:")
+	while at >= 0:
+		var end: int = text.find("}", at)
+		if end < 0:
+			break
+		var action: String = text.substr(at + 5, end - at - 5)
+		var name: String = hint(action)
+		text = text.substr(0, at) + (name if not name.is_empty() else action) + text.substr(end + 1)
+		at = text.find("{key:", at + 1)
+	return text

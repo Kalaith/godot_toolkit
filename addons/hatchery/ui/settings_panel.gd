@@ -70,6 +70,8 @@ var show_exit_button: bool = false
 ## The action that closes the page (when not choosing a key).
 var close_action: String = "ui_cancel"
 var panel_size := Vector2(820, 860)
+## The narrowest a key button gets; it widens to fit its longest words.
+var key_button_width: float = 150.0
 
 var tabs: TabContainer
 var notice: Label
@@ -192,6 +194,24 @@ func _choice_row(key: String) -> HBoxContainer:
 	return row
 
 
+## Every key button as wide as the longest words it shows ("Unassigned",
+## "Press a key...", a long key name) in the game's font, and never under
+## `key_button_width`, so a larger house font does not clip them.
+func _size_key_buttons() -> void:
+	if key_buttons.is_empty():
+		return
+	var sample: Button = key_buttons.values()[0][0]
+	var font: Font = sample.get_theme_font("font")
+	var font_size: int = sample.get_theme_font_size("font_size")
+	var widest: float = 0.0
+	for words in [KeyBindings.key_name(0), _t("settings_press_key"), "Backspace"]:
+		widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var width: float = maxf(key_button_width, ceilf(widest + sample.get_theme_stylebox("normal").get_minimum_size().x + 8.0))
+	for pair in key_buttons.values():
+		for button in pair:
+			button.custom_minimum_size.x = width
+
+
 func _build_controls() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = _t("settings_tab_keys")
@@ -214,7 +234,6 @@ func _build_controls() -> void:
 			var pair: Array[Button] = []
 			for slot in range(KeyBindings.SLOTS):
 				var button: Button = ui.button("", _begin_capture.bind(action, slot, false), false, ui.palette.body_size)
-				button.custom_minimum_size.x = 150
 				button.clip_text = true
 				grid.add_child(button)
 				pair.append(button)
@@ -222,6 +241,7 @@ func _build_controls() -> void:
 			grid.add_child(ui.button(_t("settings_clear"), func() -> void:
 				cancel_capture()
 				_report(store.rebind(action, 1, 0)), false, ui.palette.body_size - 2))
+		_size_key_buttons()
 		resets.add_child(ui.button(_t("settings_reset_keys"), func() -> void:
 			store.reset_keys()
 			_save("")))

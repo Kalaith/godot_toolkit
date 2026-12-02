@@ -5,7 +5,9 @@ param(
 )
 # Brings a game's boilerplate in line with the toolkit's standard layout:
 #   - copies the shared scripts and config (templates/), overwriting the game's
-#     publish.ps1, publish-itch.ps1, Run.ps1, .editorconfig and .gitattributes
+#     publish.ps1, publish-itch.ps1, Run.ps1, tools/Capture.ps1, .editorconfig
+#     and .gitattributes (set the game's [hatchery] capture/size and
+#     capture/args in project.godot before its own Capture.ps1 is replaced)
 #   - adds any .gitignore line from the template the game lacks (keeps its own)
 #   - links addons/hatchery (see Link-Toolkit.ps1)
 #   - makes docs/ and docs/verification/ invisible to Godot (.gdignore)
@@ -22,11 +24,13 @@ function Write-Lf([string]$Path, [string]$Text) {
 
 $copies = [ordered]@{
     'publish.ps1' = 'publish.ps1'; 'publish-itch.ps1' = 'publish-itch.ps1'; 'Run.ps1' = 'Run.ps1'
+    'tools/Capture.ps1' = 'Capture.ps1'
     '.editorconfig' = 'editorconfig'; '.gitattributes' = 'gitattributes'
 }
 foreach ($name in $copies.Keys) {
     $wanted = [IO.File]::ReadAllText((Join-Path $templates $copies[$name])) -replace "`r`n", "`n"
     $path = Join-Path $project $name
+    if (-not $DryRun) { New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force | Out-Null }
     $current = if (Test-Path -LiteralPath $path) { [IO.File]::ReadAllText($path) -replace "`r`n", "`n" } else { $null }
     if ($current -ne $wanted) { Write-Host "update $name"; Write-Lf $path $wanted }
 }

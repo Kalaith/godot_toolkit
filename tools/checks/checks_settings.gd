@@ -5,6 +5,7 @@ const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
 const SettingsPanel = preload("res://addons/hatchery/ui/settings_panel.gd")
 const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
 const SettingsBundle = preload("res://addons/hatchery/settings/settings_bundle.gd")
 const LaunchArgs = preload("res://addons/hatchery/settings/launch_args.gd")
 const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
@@ -85,6 +86,49 @@ func check_settings_bundle_wires_store_engine_and_page():
 	page.free()
 	bundle.release()
 	return result
+
+
+func check_settings_bundle_start_leaves_the_file_alone_in_scripts():
+	var path: String = Expect.scratch_path("bundle_start.json")
+	var player := SettingsStore.new({"master": 0.5, "muted": false}, path)
+	player.set_value("master", 0.1)
+	player.save_settings()
+	var tree: SceneTree = Engine.get_main_loop()
+	var bundle := SettingsBundle.new({"master": 0.5, "muted": false}, tree, {"Master": "master"}, path)
+	bundle.start()
+	bundle.store.set_value("master", 0.9)
+	var wrote: bool = bundle.store.save_settings()
+	var again := SettingsStore.new({"master": 0.5, "muted": false}, path)
+	again.load_settings()
+	bundle.release()
+	return Expect.all([
+		Expect.truthy(SettingsBundle.is_scripted(tree), "a check run is a script"),
+		Expect.falsy(SettingsBundle.is_scripted(null), "no tree is not a script"),
+		Expect.equal(bundle.value("master"), 0.9, "the run starts from defaults (then its own change)"),
+		Expect.falsy(bundle.store.save_enabled, "saving is off"),
+		Expect.truthy(not wrote or again.values.master == 0.1, "the player's file is untouched"),
+		Expect.equal(again.values.master, 0.1, "the player's value survives"),
+	])
+
+
+func check_settings_key_buttons_fit_their_words():
+	var store := SettingsStore.new({"master": 0.5}, Expect.scratch_path("panel_keys.json"))
+	store.keys = KeyBindings.new({"jump": "Jump", "interact": "Use"})
+	store.use_defaults()
+	var page := SettingsPanel.new()
+	page.store = store
+	page.sections = [{"title": "Sound", "sliders": ["master"]}]
+	page.key_button_width = 40.0
+	Engine.get_main_loop().root.add_child(page)
+	var button: Button = page.key_buttons["jump"][1]
+	var font: Font = button.get_theme_font("font")
+	var needed: float = font.get_string_size("Unassigned", HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+	var width: float = button.custom_minimum_size.x
+	page.free()
+	return Expect.all([
+		Expect.truthy(width > needed, "a key button is wider than \"Unassigned\" (%.0f > %.0f)" % [width, needed]),
+		Expect.truthy(width >= 40.0, "never under key_button_width"),
+	])
 
 
 func check_launch_args_read_options_and_flags():

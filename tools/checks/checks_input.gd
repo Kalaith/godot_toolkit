@@ -19,6 +19,19 @@ func check_key_defaults_come_from_project():
 	])
 
 
+func check_key_hints_fill_text():
+	var keys := KeyBindings.new(KEY_ACTIONS)
+	var before: String = KeyBindings.fill_hints("Press {key:jump} to hop, {key:nothing_here} stays named")
+	keys.apply({"jump": [KEY_K, 0], "interact": [KEY_E, KEY_F]})
+	var after: String = KeyBindings.fill_hints("Press {key:jump} to hop")
+	keys.apply(keys.defaults())
+	return Expect.all([
+		Expect.equal(before, "Press Space to hop, nothing_here stays named", "default key and unknown action"),
+		Expect.equal(after, "Press K to hop", "the rebound key"),
+		Expect.equal(KeyBindings.fill_hints("no keys {here}"), "no keys {here}", "other placeholders untouched"),
+	])
+
+
 func check_key_rebinding_rules():
 	var keys := KeyBindings.new(KEY_ACTIONS)
 	var mapping: Dictionary = keys.defaults()

@@ -180,6 +180,16 @@ project.godot, validate saved mappings, `apply` without disturbing other
 event types. Missing newer actions take their default or a spare key. Errors
 are codes (`bind_key_taken|E|interact`) worded by the game or by `describe`.
 
+Text that names a key writes `{key:<action>}` instead of the letter, and the
+game passes its labels through `KeyBindings.fill_hints(text)`, which puts in
+the key bound now (`hint(action)`), so a lesson or prompt never names a key
+the player has rebound. Wrap the game's `Text.label`/`format` once:
+
+```gdscript
+static func label(key: String) -> String:
+    return KeyBindings.fill_hints(catalog.label(key))
+```
+
 **`pointer_tap.gd`** is small_following's tap-to-walk gesture: one `tapped`
 signal for a short press on open ground, by mouse or touch; drags, second
 fingers and focus loss cancel it.
@@ -231,6 +241,11 @@ optional path, set `sections`, `words` and `panel_size`, then
 `ui/settings_host.gd`). `after_apply` and the `changed(key)` signal carry
 the game's own reactions; `text` and `slider_text` override the defaults;
 `release()` breaks the store's callables on exit.
+
+Prefer `start()` to `load_and_apply()`: when the SceneTree is a script (a
+check runner or capture tour, `is_scripted(tree)`) it applies defaults with
+saving off (`store.use_defaults()`), so a run never reads, applies or
+overwrites the player's file; played, it is `load_and_apply()`.
 
 **`launch_args.gd`**: the game's own options after `--`. `value(name,
 fallback)` for `--name=text`, `int_value(name, fallback)` for whole numbers,
@@ -312,6 +327,8 @@ percentage, or `slider_text: Callable(key, value)`), and keys listed in
 `commit_on_release` (a UI scale) apply when the drag ends rather than
 resizing the page under the pointer. A section's `choices` are drop-downs over
 `store.choices[key]` (a graphics tier), and its `notes` are help lines.
+Key buttons widen to fit their longest words ("Unassigned", "Press a key...")
+in the game's font, never narrower than `key_button_width` (150).
 
 **`screen_switcher.gd`**: whole-screen swaps with a Back target per screen
 (spiritwright's `_swap`). **`focus.gd`**: focus the first control on show and
@@ -375,7 +392,13 @@ func modules() -> Array[String]:
 scripted screenshot tours (`open_scene`, `frames`, `seconds`, `shot`), writing
 flat `<name>.png` files to `docs/verification/` (exit 1 when a shot fails). **`capture_paths.gd`**:
 `CapturePaths.file(label)` is that folder's one path rule, for captures made
-outside the runner. **`parse_runner.gd`**: loads every script under the folders
+outside the runner. Run every tour through the game's `tools/Capture.ps1`
+(a copy of `templates/Capture.ps1`, kept by `Sync-Project.ps1`), never by
+launching Godot directly: it places the window off-screen with no audio, so
+captures never take the user's screen, mouse or focus. `-Tour
+res://tools/capture_<topic>.gd` picks a focused tour; the game's one size and
+fixed arguments sit in project.godot (`[hatchery]` `capture/size="1600x900"`,
+`capture/args="--seed=12"`), else its viewport size. **`parse_runner.gd`**: loads every script under the folders
 a game lists (`folders()`), so a parse error fails even where nothing runs the
 script yet; a game's `tools/parse_all.gd` is four lines.
 

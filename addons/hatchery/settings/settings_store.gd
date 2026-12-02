@@ -141,6 +141,12 @@ func reset_pad() -> void:
 	pad.apply(pad_bindings)
 
 
+## Every value and binding at its default, with nothing read from the file
+## (a check or capture run that must not see the player's preferences).
+func use_defaults() -> void:
+	_reset_bindings()
+
+
 func _reset_bindings() -> void:
 	values = defaults.duplicate(true)
 	key_bindings = keys.defaults() if keys != null else {}

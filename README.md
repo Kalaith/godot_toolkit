@@ -53,7 +53,8 @@ brings a game's boilerplate in line; it never touches code, scenes, data or art.
   .editorconfig  .gitattributes  .gitignore
   addons/hatchery/                junction to this toolkit (ignored by Git)
   assets/  data/  scenes/  scripts/
-  tools/                          headless checks, capture.gd, reports (kept out of exports)
+  tools/                          headless checks, capture tours, reports (kept out of exports)
+  tools/Capture.ps1               copy of templates/ (Sync-Project overwrites): off-screen captures
   docs/                           .gdignore'd: GAME_DESIGN.md, PROGRESS.md/TODO.md/plans, reference/, art/
   docs/verification/              .gdignore'd: the one folder for verification images
   builds/  exports/               generated, ignored (publish output, promo captures)
