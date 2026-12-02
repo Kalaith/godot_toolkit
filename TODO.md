@@ -19,7 +19,7 @@ only; rules, content, art and text stay in the games.
   action do not both fire on one press before adding it; a toolkit helper
   (input/) that adds it at startup would keep project files out of it.
 
-## Adoption (each needs an explicit request for that game)
+## Adoption
 
 The toolkit already has these; the games still carry their own.
 

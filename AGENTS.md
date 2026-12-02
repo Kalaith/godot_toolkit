@@ -4,7 +4,7 @@ This folder is the shared library for WebHatchery's Godot games, not a game. `ad
 
 ## Scope
 
-- Do not edit games to use the toolkit as a side effect; adopting it in a game needs an explicit request.
+- When a module lands or improves, move the games that carry their own copy over to it in the same piece of work; no separate request is needed per game. Commit each game in its own repository.
 - A change here affects every game linked by junction. Keep public functions and signals backwards compatible, or say plainly which games break and how.
 - Move something into the toolkit only when at least two games need it, or a game's copy is clearly generic. Game rules, content, art and text stay in the games.
 

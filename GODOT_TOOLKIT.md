@@ -40,8 +40,8 @@ pool, the check runner, the capture runner, the palette and kit (its
 `style.gd` builds on them) and the settings panel; it keeps its own simulation
 randomness. small_following's settings page is the toolkit's panel;
 spiritwright, moonlit_burrow and dreamspire build their `style.gd` on the
-palette and kit. Adopting it is per game and per module; nothing here requires
-adopting everything.
+palette and kit. Nothing here requires adopting everything: a game takes the
+modules it needs.
 
 ## Ownership rules
 
