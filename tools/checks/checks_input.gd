@@ -4,6 +4,7 @@ const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
 const PadBindings = preload("res://addons/hatchery/input/pad_bindings.gd")
 const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd")
 const Expect = preload("res://addons/hatchery/testing/expect.gd")
+const InputFeed = preload("res://addons/hatchery/testing/input_feed.gd")
 
 const KEY_ACTIONS: Dictionary = {"jump": "Jump", "interact": "Use"}
 const PAD_ACTIONS: Dictionary = {"jump": "Jump", "interact": "Use"}
@@ -115,3 +116,43 @@ func check_settings_store_round_trip_and_tolerance():
 		Expect.equal(newer.key_bindings.jump, [KEY_SPACE, KEY_J], "bindings load"),
 		Expect.truthy(newer.last_error.is_empty(), "no error: " + newer.last_error),
 	])
+
+
+func check_input_feed_builds_real_events():
+	var pad: InputEventJoypadButton = InputFeed.pad_button(JOY_BUTTON_A, true)
+	var key: InputEventKey = InputFeed.key(KEY_E, false)
+	var click: InputEventMouseButton = InputFeed.mouse_button(Vector2(10, 20), true, MOUSE_BUTTON_RIGHT)
+	var finger: InputEventScreenTouch = InputFeed.touch(Vector2(5, 6), true, 1)
+	var axis: InputEventJoypadMotion = InputFeed.pad_axis(JOY_AXIS_LEFT_X, -0.5)
+	return Expect.all([
+		Expect.truthy(pad.pressed and pad.button_index == JOY_BUTTON_A and pad.pressure == 1.0, "a pad press"),
+		Expect.truthy(not key.pressed and key.keycode == KEY_E and key.physical_keycode == KEY_E, "a key release with both codes"),
+		Expect.truthy(click.position == Vector2(10, 20) and click.global_position == click.position, "a click where asked"),
+		Expect.equal(int(click.button_mask), 2, "the right button is held during its press"),
+		Expect.truthy(finger.index == 1 and finger.pressed, "a second finger"),
+		Expect.near(axis.axis_value, -0.5, 0.0001, "a stick half left"),
+	])
+
+
+func check_input_feed_reaches_the_input_map():
+	# Events wait in the input buffer until the frame flushes it; flush here.
+	var keys := KeyBindings.new(KEY_ACTIONS)
+	keys.apply(keys.defaults())
+	InputFeed.send(InputFeed.key(KEY_SPACE, true))
+	Input.flush_buffered_events()
+	var down: bool = Input.is_action_pressed("jump")
+	InputFeed.send(InputFeed.key(KEY_SPACE, false))
+	Input.flush_buffered_events()
+	var up: bool = Input.is_action_pressed("jump")
+	InputFeed.send(InputFeed.action("interact", true))
+	Input.flush_buffered_events()
+	var acted: bool = Input.is_action_pressed("interact")
+	InputFeed.send(InputFeed.action("interact", false))
+	Input.flush_buffered_events()
+	return Expect.all([
+		Expect.truthy(down, "a sent key presses the action bound to it"),
+		Expect.truthy(not up, "its release lets go"),
+		Expect.truthy(acted, "a sent action presses"),
+		Expect.truthy(not Input.is_action_pressed("interact"), "and releases"),
+	])
+

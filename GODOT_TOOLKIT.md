@@ -404,6 +404,16 @@ with `--screens=lab,shop`; `-GameArgs` passes anything else. **`parse_runner.gd`
 a game lists (`folders()`), so a parse error fails even where nothing runs the
 script yet; a game's `tools/parse_all.gd` is four lines.
 
+**`input_feed.gd`**: input as a player gives it, for tours and checks:
+builders (`pad_button`, `pad_axis`, `key`, `action`, `mouse_button`,
+`mouse_motion`, `touch`, `touch_drag`), `send(event)`, and awaited helpers that
+take the SceneTree: `press_pad`, `press_key`, `press_action`, `click`, `tap`,
+`tap_control` (`hold` frames down, `after` frames once released, one each by
+default), `hold_pad`/`hold_key`/`hold_action` and `stick` for seconds. A
+capture tour has the same helpers as methods (`await press_pad(JOY_BUTTON_A)`).
+Sent events wait in the input buffer until the next frame; a check that reads
+`Input` straight after `send` calls `Input.flush_buffered_events()`.
+
 **`title_capture.gd`**: the focused startup-screen capture eight games kept
 as `tools/capture_title.gd`. Extend it and override `window_size()`,
 `label()` and, for `-- --details`, `details()` (use `main`, `seconds()` and
