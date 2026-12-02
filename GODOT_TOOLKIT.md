@@ -473,6 +473,20 @@ one. A `licences/` folder ships beside the executable. The standard Godot
 editor is found from `-GodotExe`, `GODOT_EXE`, or the installed copy in
 `C:\Program Files\Godot`.
 
+## templates/game (new games)
+
+`tools/New-Game.ps1 -Name "<Display Name>"` starts a game from the skeleton
+(see README.md). Every part of it is a toolkit module wired the usual way, so
+a game grown from it looks like the others: `main.gd` holds the
+`settings_bundle` subclass (`game_settings.gd`), a `SettingsHost`, a
+`ScreenSwitcher` and the `SignalsClient`; `save_game.gd` is a `JsonSave` with
+a `Migrations` step table; `run.gd` keeps its randomness in its own generator
+and saves it with `Det.save_state`; the title uses `Confirm.press_twice` and
+`CreditsPage`; `tools/` has the check runner, the parse runner, a capture tour
+using `input_feed.gd` and a title capture. Placeholders in the skeleton are
+`__GAME_NAME__`, `__GAME_SLUG__`, `__EXE_NAME__`, `__ITCH_NAME__` and `__YEAR__`.
+When a toolkit module changes how games wire it, change the skeleton with it.
+
 ## Suggested adoption order
 
 1. **Publishing**: lowest risk, identical behaviour, removes three copies.

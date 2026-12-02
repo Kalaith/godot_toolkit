@@ -1,0 +1,10 @@
+{
+  "slug": "__GAME_SLUG__",
+  "display_name": "__GAME_NAME__",
+  "description": "__GAME_NAME__",
+  "godot_version": "4.7.2",
+  "executable": "__EXE_NAME__.exe",
+  "targets": ["web", "windows"],
+  "itch_target": "kalaith/__ITCH_NAME__",
+  "itch_channels": { "html5": "html5", "windows": "windows" }
+}

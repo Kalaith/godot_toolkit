@@ -1,0 +1,33 @@
+{
+	"schema_version": 1,
+	"labels": {
+		"game_title": "__GAME_NAME__",
+		"game_tagline": "One line that says what the player does.",
+		"title_continue": "Continue",
+		"title_new_game": "New game",
+		"title_new_confirm": "Replace the saved game?",
+		"title_settings": "Settings",
+		"title_credits": "Credits",
+		"title_quit": "Quit",
+		"title_version": "Version {version}",
+		"title_data_errors": "The game data has problems, so play is shut:",
+		"play_status": "Day {day}. Steps taken: {steps}. Last roll: {roll}.",
+		"play_step": "Take a step",
+		"play_hint": "{key:interact} takes a step. Esc or B saves and goes back to the title.",
+		"play_save_failed": "Could not save: {reason}",
+		"settings_sound": "Sound",
+		"settings_display": "Display",
+		"settings_controls": "Controls",
+		"settings_privacy": "Privacy",
+		"setting_master": "Volume",
+		"setting_muted": "Mute all sound",
+		"setting_fullscreen": "Full screen",
+		"setting_ui_scale": "Interface size",
+		"setting_share_play_data": "Share anonymous play stats",
+		"action_move_up": "Move up",
+		"action_move_down": "Move down",
+		"action_move_left": "Move left",
+		"action_move_right": "Move right",
+		"action_interact": "Interact"
+	}
+}
