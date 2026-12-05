@@ -374,6 +374,17 @@ beside an executable. The page itself stays the game's.
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and
 stars, outlines, rounded rectangles, idle bob.
 
+**`mesh_weld.gd`**: welds a 3D model built from many primitive meshes into a
+few: `MeshWeld.weld(root, keep, bake)` poses every plain MeshInstance3D under
+`root` into one surface per material (one MeshInstance3D per shadow
+setting) and frees the parts. `keep` lists subtrees that move, hide or are
+freed on their own; `bake` (material -> bool) names shared plain
+StandardMaterial3Ds whose albedo may move into vertex colours, so parts that
+differ only in colour draw in one call. Under the Compatibility renderer
+every MeshInstance3D is a draw call (again per shadow split and next_pass),
+so a primitive-built room drops from thousands of draws to hundreds.
+Familiar Disaster welds its furniture, room, mess and things with it.
+
 ## testing
 
 **`check_runner.gd`**: the headless scenario runner (bound_god's design):
