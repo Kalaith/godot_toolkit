@@ -88,6 +88,8 @@ timestamps or size suffixes.
   existing games, and integration examples.
 - [Godot promo capture](tools/promo/README.md): shared capture driver and notes
   for making any Godot game easy to stage in Promoter.
+- [Steam regional publishing and localization](publishing/steam-regional-publishing.md):
+  local store copy, pricing, creator permissions, and release checks.
 - [Agent instructions](AGENTS.md): rules for changing the toolkit.
 
 ## Validation

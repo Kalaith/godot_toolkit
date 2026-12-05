@@ -8,6 +8,9 @@ This folder is the shared library for WebHatchery's Godot games, not a game. `ad
 - A change here affects every game linked by junction. Keep public functions and signals backwards compatible, or say plainly which games break and how.
 - Move something into the toolkit only when at least two games need it, or a game's copy is clearly generic. Game rules, content, art and text stay in the games.
 
+For Steam store, regional pricing, demo, or language support work, read
+[Steam regional publishing and localization](publishing/steam-regional-publishing.md).
+
 ## Project engineering
 
 - Code must work under both the Compatibility renderer (web exports) and Forward+.
