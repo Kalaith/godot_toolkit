@@ -16,8 +16,16 @@ func tour() -> void:
 	await press_pad(JOY_BUTTON_START, 1, 6)
 	await shot("settings")
 	await press_pad(JOY_BUTTON_START, 1, 4)
+	# B pauses rather than leaving; the menu's third button saves and leaves.
 	await press_pad(JOY_BUTTON_B, 1, 6)
+	if not main.pause.is_open():
+		push_error("B did not open the pause menu")
+		failed = true
+	await shot("pause")
+	await press_pad(JOY_BUTTON_DPAD_DOWN, 1, 2)
+	await press_pad(JOY_BUTTON_DPAD_DOWN, 1, 2)
+	await press_pad(JOY_BUTTON_A, 1, 6)
 	if main.run != null:
-		push_error("B did not leave the play screen")
+		push_error("Save and quit did not leave the play screen")
 		failed = true
 	await shot("title_after_play")

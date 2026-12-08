@@ -3,10 +3,12 @@ extends Control
 ## screens (title and play, swapped by the toolkit's ScreenSwitcher) and the
 ## Hatchery Signals client. Screens ask main to act; main does it.
 ##
-## Start (or F1) opens and closes the settings over any screen; Esc or B goes
-## back (from play: save, then the title). Closing the window saves first.
+## Start (or F1) opens and closes the settings over any screen; Esc or B in
+## play opens the toolkit's pause menu (resume, settings, save and quit to the
+## title), never the title itself. Closing the window saves first.
 const ScreenSwitcher = preload("res://addons/hatchery/ui/screen_switcher.gd")
 const SettingsHost = preload("res://addons/hatchery/ui/settings_host.gd")
+const PauseMenu = preload("res://addons/hatchery/ui/pause_menu.gd")
 const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const Text = preload("res://scripts/core/text.gd")
@@ -25,6 +27,7 @@ const ANALYTICS_CONFIG: String = "res://data/analytics.json"
 var settings: GameSettings
 var settings_host: SettingsHost
 var screens: ScreenSwitcher
+var pause: PauseMenu
 var analytics: SignalsClient
 ## The game being played, or null on the title.
 var run: RefCounted = null
@@ -39,8 +42,16 @@ func _ready() -> void:
 	# Checks and capture tours never read or write the player's save.
 	if GameSettings.is_scripted(get_tree()):
 		SaveGame.enabled = false
+	# Main keeps hearing Back and the settings key while play is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	settings_host = SettingsHost.new(self)
 	screens = ScreenSwitcher.new(self)
+	pause = PauseMenu.new()
+	pause.ui = Style.ui
+	pause.text = settings.text
+	pause.on_settings = open_settings
+	pause.on_leave = _leave_from_pause
+	add_child(pause)
 	data_errors = validate_data()
 	_start_analytics()
 	show_title()
@@ -77,7 +88,11 @@ func new_game() -> void:
 
 func _play(next: RefCounted) -> void:
 	run = next
-	screens.show(PlayScreen.new(self), leave_to_title)
+	var play: Control = PlayScreen.new(self)
+	play.process_mode = Node.PROCESS_MODE_PAUSABLE
+	screens.show(play, pause.open)
+	# The menu sits above the new screen.
+	move_child(pause, -1)
 	if analytics != null:
 		analytics.milestone_once("first_game_started")
 
@@ -86,6 +101,14 @@ func _play(next: RefCounted) -> void:
 func leave_to_title() -> void:
 	if save():
 		show_title()
+
+
+## Leaves play from the pause menu: "" when it left, else why it could not.
+func _leave_from_pause() -> String:
+	if not save():
+		return Text.format("play_save_failed", {"reason": save_error()})
+	show_title()
+	return ""
 
 
 ## True when the run was written (or there is none); see `save_error`.
@@ -126,7 +149,7 @@ func _start_analytics() -> void:
 	analytics = SignalsClient.new()
 	add_child(analytics)
 	analytics.is_playing = func() -> bool:
-		return run != null and not settings_host.is_open()
+		return run != null and not settings_host.is_open() and not pause.is_open()
 	# A tools/ script driving the game (a custom SceneTree) never reports.
 	var allowed: bool = SignalsConfig.allowed() and not GameSettings.is_scripted(get_tree())
 	analytics.start(ANALYTICS_CONFIG, allowed, settings.sharing(), false)

@@ -20,6 +20,8 @@ const TitleBackdrop = preload("res://addons/hatchery/ui/title_backdrop.gd")
 const Confirm = preload("res://addons/hatchery/ui/confirm.gd")
 const Toasts = preload("res://addons/hatchery/ui/toasts.gd")
 const EngineNotices = preload("res://addons/hatchery/ui/engine_notices.gd")
+const PauseMenu = preload("res://addons/hatchery/ui/pause_menu.gd")
+const Display = preload("res://addons/hatchery/settings/display.gd")
 
 
 func check_synth_is_seeded_and_loops():
@@ -320,4 +322,46 @@ func check_credits_panel_follows_the_page_size():
 		Expect.truthy(page.resized.is_connected(page._fit_panel), "the page refits on every resize"),
 	])
 	host.free()
+	return result
+
+
+func check_pause_menu_opens_resumes_and_leaves():
+	var menu := PauseMenu.new()
+	var settings_opened: Array[bool] = [false]
+	var reason: Array[String] = ["The disk is full"]
+	menu.text = func(key: String, english: String) -> String: return "Carry on" if key == "pause_resume" else english
+	menu.on_settings = func() -> void: settings_opened[0] = true
+	menu.on_leave = func() -> String: return reason[0]
+	menu._ready()
+	var hidden_at_start: bool = not menu.is_open()
+	menu.open()
+	var opened: bool = menu.is_open()
+	for node: Node in menu.find_children("*", "Button", true, false):
+		if (node as Button).text == "Settings":
+			(node as Button).pressed.emit()
+	menu.close()
+	var resumed: bool = not menu.is_open()
+	menu.open()
+	menu._leave()
+	var stayed: bool = menu.is_open() and menu.note.visible and menu.note.text == "The disk is full"
+	reason[0] = ""
+	menu._leave()
+	var left: bool = not menu.is_open()
+	var bare := PauseMenu.new()
+	bare._ready()
+	var bare_buttons: int = 0
+	for node: Node in bare.find_children("*", "Button", true, false):
+		bare_buttons += 1
+	var result: String = Expect.all([
+		Expect.truthy(hidden_at_start, "the menu waits hidden until Back opens it"),
+		Expect.truthy(opened and resumed, "open shows it and close resumes"),
+		Expect.truthy(settings_opened[0], "Settings calls the game's opener"),
+		Expect.equal(menu.resume_button.text, "Carry on", "words go through the text callable"),
+		Expect.truthy(stayed, "a leave that fails stays open and says why"),
+		Expect.truthy(left, "a leave that succeeds closes the menu"),
+		Expect.equal(menu.process_mode, Node.PROCESS_MODE_ALWAYS, "the menu runs while the tree is paused"),
+		Expect.equal(bare_buttons, 2 if Display.can_quit() else 1, "without callables only Resume (and Quit) show"),
+	])
+	menu.free()
+	bare.free()
 	return result

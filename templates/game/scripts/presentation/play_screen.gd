@@ -1,7 +1,7 @@
 extends Control
 ## The placeholder play screen: it shows the run and takes a step on
 ## Interact or the button, saving after each one. Replace it with the game.
-## Back (Esc, B) is handled by main: it saves and returns to the title.
+## Back (Esc, B) is handled by main: it opens the toolkit's pause menu.
 const Text = preload("res://scripts/core/text.gd")
 const Style = preload("res://scripts/presentation/ui/style.gd")
 

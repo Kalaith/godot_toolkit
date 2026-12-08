@@ -29,6 +29,7 @@ by path; none declares a `class_name`.
 | `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (switched over) |
 | `settings/engine_settings.gd` | — | — | `game_settings.gd` (also personal_best, auto_resolved, dreamspire, the_last_hearth) |
 | `ui/settings_host.gd` | — | — | `main.gd` `open_settings`/`close_settings` (also personal_best) |
+| `ui/pause_menu.gd` | `presentation/ui/pause_menu.gd` | — | — |
 | `testing/check_runner.gd`, `testing/expect.gd` | `tools/sim_checks.gd` | — (no tests by policy) | `tools/sim_checks.gd` |
 | `testing/capture_runner.gd`, `testing/capture_paths.gd` | `presentation/capture*.gd` | — | `tools/capture.gd` |
 | `telemetry/` (Hatchery Signals) | — | — | — (one_more_upgrade's `analytics_client.gd`, switched over) |
@@ -338,6 +339,15 @@ find the topmost open overlay for gamepad play.
 to the control that had it when the page closes (`open(make_page)` returns the
 page, or null when one is already open).
 
+**`pause_menu.gd`**: what Esc / B opens in play, so Back never drops the
+player on the title. Resume, Settings (`on_settings`), Save and quit to title
+(`on_leave`, returning "" when it left or the reason it could not, shown on
+the menu) and Quit to desktop (not on the web; sends the window-close
+notification first so close-time saves run). It pauses the tree while open;
+the host runs `PROCESS_MODE_ALWAYS` and the play screen `PROCESS_MODE_PAUSABLE`.
+Wire it as the play screen's Back target: `screens.show(play, pause.open)`.
+Every game should use this rather than its own pause menu.
+
 **`title_backdrop.gd`**: `mount(host, image, menu_on_right)` lays the game's
 title art over the whole screen, cover-scaled and click-through, with a dark
 gradient only on the menu side. Seven games carried the same copy.
@@ -490,7 +500,7 @@ editor is found from `-GodotExe`, `GODOT_EXE`, or the installed copy in
 (see README.md). Every part of it is a toolkit module wired the usual way, so
 a game grown from it looks like the others: `main.gd` holds the
 `settings_bundle` subclass (`game_settings.gd`), a `SettingsHost`, a
-`ScreenSwitcher` and the `SignalsClient`; `save_game.gd` is a `JsonSave` with
+`ScreenSwitcher`, the `PauseMenu` (Back in play) and the `SignalsClient`; `save_game.gd` is a `JsonSave` with
 a `Migrations` step table; `run.gd` keeps its randomness in its own generator
 and saves it with `Det.save_state`; the title uses `Confirm.press_twice` and
 `CreditsPage`; `tools/` has the check runner, the parse runner, a capture tour
