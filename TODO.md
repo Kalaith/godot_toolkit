@@ -23,6 +23,11 @@ only; rules, content, art and text stay in the games.
 
 The toolkit already has these; the games still carry their own.
 
+- [ ] **Hidden-desktop `Capture.ps1`** (9 December 2026): only manyfolk has it.
+  Every other game's `tools/Capture.ps1` still opens an off-screen window; run
+  `Sync-Project.ps1` on each and commit it there. The off-screen window also
+  broke manyfolk's pad tour (D-pad focus), which passes on the hidden desktop.
+
 - [ ] **`core/data_files.gd`**: bound_god's and dreamspire's `data.gd` (a
   static cache of named files with lookups by id) now fit the registry:
   catalogs in several files register a list of paths, and numeric ids are
