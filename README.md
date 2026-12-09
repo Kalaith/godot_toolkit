@@ -20,13 +20,14 @@ not a game. It has no export, no `publish.ps1` of its own, and no web page.
 
 It copies `templates/game/`, a skeleton that already plays: a title (Continue,
 New game asking before it replaces a save, Settings, Credits, Quit), the
-settings page with volume, full screen, interface size, the play stats
+settings page with volume, full screen, the play stats
 opt-out and key and gamepad rebinding, a versioned save with backups and
 migrations, screen swapping with Back on Esc and B, gamepad A pressing focused
 buttons, the Hatchery Signals client (on once `data/analytics.json` exists),
 headless checks, a parse check and a capture tour played by gamepad. It then
 runs `Sync-Project.ps1`, lets Godot import the project once and makes the first
-commit. The placeholder parts to replace are `scripts/rules/run.gd` (the
+commit. Every game made from it has one layout, 1920x1080, scaled to the
+window with bars where the shape differs. The placeholder parts to replace are `scripts/rules/run.gd` (the
 state a save carries) and `scripts/presentation/play_screen.gd`.
 
 ## Use in a game

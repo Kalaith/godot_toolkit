@@ -2,11 +2,13 @@ extends RefCounted
 ## The game's look: one toolkit Palette and the UiKit's builders over it.
 ## Change the colours, sizes and fonts here; screens build their controls
 ## with `Style.ui` and never set colours of their own. `apply` makes the
-## kit's theme the default for every control and fits the 2D layout to the
-## window (one unit per screen point between 1280x720 and 1920x1080).
+## kit's theme the default for every control.
+##
+## There is one layout: 1920x1080. project.godot scales it uniformly to any
+## window (`canvas_items`, aspect `keep`), with bars where the window is not
+## 16:9, so every screen is laid out and captured at that one size.
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
 const UiKit = preload("res://addons/hatchery/ui/ui_kit.gd")
-const ScreenFit = preload("res://addons/hatchery/settings/screen_fit.gd")
 
 static var palette: Palette = _palette()
 static var ui: UiKit = UiKit.new(palette)
@@ -24,10 +26,8 @@ static func _palette() -> Palette:
 
 
 ## Once per launch, from the first screen.
-static func apply(node: Node) -> void:
+static func apply(_node: Node) -> void:
 	if _applied:
 		return
 	_applied = true
 	ThemeDB.get_default_theme().merge_with(ui.theme())
-	if node != null and node.is_inside_tree():
-		ScreenFit.watch(node.get_tree().root)

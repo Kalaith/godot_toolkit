@@ -4,7 +4,7 @@ extends "res://addons/hatchery/testing/title_capture.gd"
 
 
 func window_size() -> Vector2i:
-	return Vector2i(1600, 900)
+	return Vector2i(1920, 1080)
 
 
 func label() -> String:

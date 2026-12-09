@@ -1,8 +1,8 @@
 extends "res://addons/hatchery/settings/settings_bundle.gd"
 ## The player's preferences in user://settings.json, apart from the save,
-## through the toolkit's settings bundle: volume, mute, full screen,
-## interface size, the anonymous play stats opt-out, and key and gamepad
-## bindings. `start` reads the file (defaults with saving off under a check
+## through the toolkit's settings bundle: volume, mute, full screen, the
+## anonymous play stats opt-out, and key and gamepad bindings. There is no
+## interface size: the layout is always 1920x1080 (see ui/style.gd). `start` reads the file (defaults with saving off under a check
 ## or capture) and pushes it to the engine; `make_page(Style.ui)` builds the
 ## page. Every word comes from data/text_ui.json.
 const KeyBindings = preload("res://addons/hatchery/input/key_bindings.gd")
@@ -11,13 +11,13 @@ const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd
 const Text = preload("res://scripts/core/text.gd")
 
 const DEFAULTS: Dictionary = {
-	"master": 0.8, "muted": false, "fullscreen": false, "ui_scale": 0.5,
+	"master": 0.8, "muted": false, "fullscreen": false,
 	SignalsClient.SETTING_KEY: true,
 }
 const BUSES: Dictionary = {"Master": "master"}
 const SECTIONS: Array = [
 	{"title": "settings_sound", "sliders": ["master"], "toggles": ["muted"]},
-	{"title": "settings_display", "sliders": ["ui_scale"], "toggles": ["fullscreen"]},
+	{"title": "settings_display", "toggles": ["fullscreen"]},
 	{"title": "settings_privacy", "toggles": [SignalsClient.SETTING_KEY]},
 ]
 ## Rebindable keyboard actions in page order; each has default keys in
@@ -34,8 +34,6 @@ func _init(scene_tree: SceneTree, path: String = "user://settings.json") -> void
 	super(DEFAULTS, scene_tree, BUSES, path)
 	store.keys = KeyBindings.new(KEY_ACTIONS)
 	store.pad = PadBindings.new(PAD_ACTIONS, [JOY_BUTTON_START, JOY_BUTTON_B])
-	engine.scale_min = 0.75
-	engine.scale_max = 1.25
 	sections = SECTIONS
 	panel_size = Vector2(900, 820)
 	text = _word

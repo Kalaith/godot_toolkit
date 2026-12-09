@@ -502,7 +502,8 @@ a game grown from it looks like the others: `main.gd` holds the
 `settings_bundle` subclass (`game_settings.gd`), a `SettingsHost`, a
 `ScreenSwitcher`, the `PauseMenu` (Back in play) and the `SignalsClient`; `save_game.gd` is a `JsonSave` with
 a `Migrations` step table; `run.gd` keeps its randomness in its own generator
-and saves it with `Det.save_state`; the title uses `Confirm.press_twice` and
+and saves it with `Det.save_state`; the layout is a fixed 1920x1080
+(`canvas_items`, aspect `keep`, no `ScreenFit` and no Interface size); the title uses `Confirm.press_twice` and
 `CreditsPage`; `tools/` has the check runner, the parse runner, a capture tour
 using `input_feed.gd` and a title capture. Placeholders in the skeleton are
 `__GAME_NAME__`, `__GAME_SLUG__`, `__EXE_NAME__`, `__ITCH_NAME__` and `__YEAR__`.
