@@ -35,8 +35,10 @@ static func read_object(path: String, errors: Array[String], schema_version: int
 	return parsed
 
 
+## Floats are written at full precision, so a saved timer reads back exactly
+## and a reloaded run carries on as if it had never been saved.
 static func bytes(value: Variant, indent: String = "\t") -> PackedByteArray:
-	return JSON.stringify(value, indent).to_utf8_buffer()
+	return JSON.stringify(value, indent, true, true).to_utf8_buffer()
 
 
 static func from_bytes(data: PackedByteArray) -> Variant:
