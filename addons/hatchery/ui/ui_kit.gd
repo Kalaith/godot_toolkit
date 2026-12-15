@@ -9,6 +9,9 @@ extends RefCounted
 const Palette = preload("res://addons/hatchery/ui/palette.gd")
 
 var palette: Palette
+## How much larger than authored the kit's text is drawn (a readable-text
+## setting); `rescale` brings controls already built up to date.
+var text_scale: float = 1.0
 
 
 func _init(colours: Palette = null) -> void:
@@ -81,10 +84,34 @@ func button_box(state: String, primary: bool) -> StyleBoxFlat:
 	return style
 
 
+## `size` at the current text scale.
+func scaled(size: int) -> int:
+	return int(round(float(size) * text_scale))
+
+
+## Sets a control's text size, remembering the authored size for `rescale`.
+func _sized(node: Control, size: int) -> void:
+	node.set_meta("authored_font_size", size)
+	node.add_theme_font_size_override("font_size", scaled(size))
+
+
+## Sets the text scale and resizes the kit's text under `root` to match.
+func rescale(root: Node, factor: float) -> void:
+	text_scale = factor
+	_rescale_under(root)
+
+
+func _rescale_under(node: Node) -> void:
+	if node is Control and node.has_meta("authored_font_size"):
+		node.add_theme_font_size_override("font_size", scaled(int(node.get_meta("authored_font_size"))))
+	for child in node.get_children():
+		_rescale_under(child)
+
+
 func label(value: String, size: int = -1, color: Variant = null) -> Label:
 	var node := Label.new()
 	node.text = value
-	node.add_theme_font_size_override("font_size", palette.body_size if size < 0 else size)
+	_sized(node, palette.body_size if size < 0 else size)
 	node.add_theme_color_override("font_color", palette.text if color == null else color)
 	node.add_theme_color_override("font_shadow_color", palette.shadow)
 	node.add_theme_constant_override("shadow_offset_x", 1)
@@ -118,7 +145,7 @@ func wrapped(value: String, size: int = -1, color: Variant = null) -> Label:
 ## BBCode for a heading inside a RichTextLabel.
 func rich_heading(value: String, size: int = -1, color: Variant = null) -> String:
 	var tint: Color = palette.accent if color == null else color
-	return "[font_size=%d][b][color=#%s]%s[/color][/b][/font_size]" % [palette.body_size + 6 if size < 0 else size, tint.to_html(false), value]
+	return "[font_size=%d][b][color=#%s]%s[/color][/b][/font_size]" % [scaled(palette.body_size + 6 if size < 0 else size), tint.to_html(false), value]
 
 
 func button(value: String, callback: Callable = Callable(), primary: bool = false, size: int = -1) -> Button:
@@ -126,7 +153,7 @@ func button(value: String, callback: Callable = Callable(), primary: bool = fals
 	node.text = value
 	node.focus_mode = Control.FOCUS_ALL
 	node.custom_minimum_size.y = palette.control_height
-	node.add_theme_font_size_override("font_size", palette.body_size + 2 if size < 0 else size)
+	_sized(node, palette.body_size + 2 if size < 0 else size)
 	node.add_theme_color_override("font_color", palette.text)
 	node.add_theme_color_override("font_disabled_color", Color(palette.muted, 0.6))
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -143,7 +170,7 @@ func toggle(value: String, callback: Callable = Callable(), size: int = -1) -> C
 	node.text = value
 	node.focus_mode = Control.FOCUS_ALL
 	node.custom_minimum_size.y = palette.control_height
-	node.add_theme_font_size_override("font_size", palette.body_size + 1 if size < 0 else size)
+	_sized(node, palette.body_size + 1 if size < 0 else size)
 	node.add_theme_stylebox_override("normal", box(Color(palette.button_fill, 0.0), Color(0, 0, 0, 0), palette.radius, 10))
 	node.add_theme_stylebox_override("pressed", box(Color(palette.button_fill, 0.0), Color(0, 0, 0, 0), palette.radius, 10))
 	node.add_theme_stylebox_override("hover", box(Color(palette.button_fill, 0.6), Color(0, 0, 0, 0), palette.radius, 10))
