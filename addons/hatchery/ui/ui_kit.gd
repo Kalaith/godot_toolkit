@@ -43,7 +43,52 @@ func theme() -> Theme:
 	result.set_color("default_color", "RichTextLabel", palette.text)
 	result.set_stylebox("background", "ProgressBar", box(palette.panel.darkened(0.4), palette.line, 4, 0))
 	result.set_stylebox("fill", "ProgressBar", box(palette.accent.darkened(0.2), palette.accent.darkened(0.2), 4, 0))
+	_tab_theme(result)
+	_slider_theme(result)
 	return result
+
+
+## Tabs sit on the palette's panels: the open tab joins its page and carries
+## an accent underline, closed tabs are a quieter shade.
+func _tab_theme(result: Theme) -> void:
+	var page: StyleBoxFlat = box(palette.panel_light, palette.line, palette.radius, palette.margin)
+	page.corner_radius_top_left = 0
+	result.set_stylebox("panel", "TabContainer", page)
+	var open: StyleBoxFlat = box(palette.panel_light, palette.line, palette.radius, palette.margin)
+	open.border_width_bottom = 0
+	open.border_width_top = 3
+	open.border_color = palette.accent
+	open.corner_radius_bottom_left = 0
+	open.corner_radius_bottom_right = 0
+	var closed: StyleBoxFlat = box(palette.panel.darkened(0.15), Color(palette.line, 0.0), palette.radius, palette.margin)
+	closed.corner_radius_bottom_left = 0
+	closed.corner_radius_bottom_right = 0
+	var hovered: StyleBoxFlat = closed.duplicate()
+	hovered.bg_color = palette.panel.lightened(0.06)
+	var focus: StyleBoxFlat = box(Color(0, 0, 0, 0), palette.accent, palette.radius, 0)
+	result.set_stylebox("tab_selected", "TabContainer", open)
+	result.set_stylebox("tab_unselected", "TabContainer", closed)
+	result.set_stylebox("tab_hovered", "TabContainer", hovered)
+	result.set_stylebox("tab_disabled", "TabContainer", closed)
+	result.set_stylebox("tab_focus", "TabContainer", focus)
+	result.set_stylebox("tabbar_background", "TabContainer", StyleBoxEmpty.new())
+	result.set_color("font_selected_color", "TabContainer", palette.text)
+	result.set_color("font_unselected_color", "TabContainer", palette.muted)
+	result.set_color("font_hovered_color", "TabContainer", Color.WHITE)
+	result.set_color("font_disabled_color", "TabContainer", Color(palette.muted, 0.6))
+
+
+## A slim track with the travelled part in the accent colour.
+func _slider_theme(result: Theme) -> void:
+	var track: StyleBoxFlat = box(palette.panel.darkened(0.3), palette.line, 4, 0)
+	track.content_margin_top = 3
+	track.content_margin_bottom = 3
+	var travelled: StyleBoxFlat = box(palette.accent.darkened(0.15), palette.accent.darkened(0.15), 4, 0)
+	travelled.content_margin_top = 3
+	travelled.content_margin_bottom = 3
+	result.set_stylebox("slider", "HSlider", track)
+	result.set_stylebox("grabber_area", "HSlider", travelled)
+	result.set_stylebox("grabber_area_highlight", "HSlider", travelled)
 
 
 func box(fill: Color, border: Color, corner: int, inner: int) -> StyleBoxFlat:
