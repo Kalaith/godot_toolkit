@@ -19,7 +19,8 @@ func _init(colours: Palette = null) -> void:
 
 
 ## A project-wide Theme for controls the kit does not build itself
-## (TabContainer, OptionButton, tooltips, popups, progress bars).
+## (TabContainer, OptionButton, sliders, switches, tooltips, popups,
+## progress bars).
 func theme() -> Theme:
 	var result := Theme.new()
 	result.default_font_size = palette.body_size
@@ -45,6 +46,7 @@ func theme() -> Theme:
 	result.set_stylebox("fill", "ProgressBar", box(palette.accent.darkened(0.2), palette.accent.darkened(0.2), 4, 0))
 	_tab_theme(result)
 	_slider_theme(result)
+	_toggle_theme(result)
 	return result
 
 
@@ -76,6 +78,39 @@ func _tab_theme(result: Theme) -> void:
 	result.set_color("font_unselected_color", "TabContainer", palette.muted)
 	result.set_color("font_hovered_color", "TabContainer", Color.WHITE)
 	result.set_color("font_disabled_color", "TabContainer", Color(palette.muted, 0.6))
+
+
+## On/off switches drawn from the palette: an accent track with the knob to
+## the right when on, a dark track with a muted knob to the left when off.
+func _toggle_theme(result: Theme) -> void:
+	var on: ImageTexture = switch_icon(palette.accent.darkened(0.1), Color.WHITE, true, false)
+	var off: ImageTexture = switch_icon(palette.panel.darkened(0.3), palette.muted, false, false)
+	result.set_icon("checked", "CheckButton", on)
+	result.set_icon("unchecked", "CheckButton", off)
+	result.set_icon("checked_disabled", "CheckButton", switch_icon(palette.accent.darkened(0.1), Color.WHITE, true, true))
+	result.set_icon("unchecked_disabled", "CheckButton", switch_icon(palette.panel.darkened(0.3), palette.muted, false, true))
+	result.set_icon("checked_mirrored", "CheckButton", on)
+	result.set_icon("unchecked_mirrored", "CheckButton", off)
+
+
+## A pill-shaped switch, drawn per pixel with soft edges, at the kit's text scale.
+func switch_icon(track: Color, knob: Color, on: bool, disabled: bool) -> ImageTexture:
+	var height: int = scaled(26)
+	var width: int = height * 2
+	var image: Image = Image.create(width, height, false, Image.FORMAT_RGBA8)
+	var radius: float = height / 2.0
+	var knob_centre: Vector2 = Vector2(width - radius if on else radius, radius)
+	var knob_radius: float = radius - 3.5
+	for y: int in range(height):
+		for x: int in range(width):
+			var point: Vector2 = Vector2(x + 0.5, y + 0.5)
+			var spine: Vector2 = Vector2(clampf(point.x, radius, width - radius), radius)
+			var pill: float = clampf(radius - point.distance_to(spine) + 0.5, 0.0, 1.0)
+			var dot: float = clampf(knob_radius - point.distance_to(knob_centre) + 0.5, 0.0, 1.0)
+			var colour: Color = track.lerp(knob, dot)
+			colour.a = pill * (0.45 if disabled else 1.0)
+			image.set_pixel(x, y, colour)
+	return ImageTexture.create_from_image(image)
 
 
 ## A slim track with the travelled part in the accent colour.
