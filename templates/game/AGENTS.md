@@ -25,6 +25,7 @@ Started from the toolkit's game skeleton (`../godot_toolkit/tools/New-Game.ps1`)
 ## Project checks
 
 ```powershell
+$godot = 'C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & $godot --headless --path . --script res://tools/parse_all.gd
 & $godot --headless --path . --script res://tools/sim_checks.gd
 .\tools\Capture.ps1
