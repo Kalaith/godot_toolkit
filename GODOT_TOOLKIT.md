@@ -17,7 +17,7 @@ by path; none declares a `class_name`.
 | `core/text_catalog.gd` | `core/data.gd` labels, `core/text.gd` | — | — |
 | `core/json_io.gd`, `core/data_rules.gd` | `validation*.gd` `_number`, `_schema` | `progression.gd` `_finite_number`, `_integer_between` | `catalog.gd` `_read` |
 | `core/det.gd` | sim rng picks, stable `sort_custom` | — | `battle_sim.gd` rng |
-| `core/achievements.gd` | — | — | `core/achievements.gd` catalog (also personal_best, switched over; one_more_upgrade, moonlit_burrow) |
+| `core/achievements.gd` | — | — | `core/achievements.gd` catalog (also personal_best and one_more_upgrade, switched over; moonlit_burrow) |
 | `audio/synth.gd`, `audio/voice_pool.gd` | `audio_director.gd`, `music_director.gd` | `game_audio.gd` cooldowns | — |
 | `audio/levels.gd` | bus volumes in `settings_store.gd` | `game_audio.gd` `_level` | — |
 | `audio/ambience.gd` | — (new) | — | ambience beds |
