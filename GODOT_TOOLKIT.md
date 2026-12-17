@@ -17,6 +17,7 @@ by path; none declares a `class_name`.
 | `core/text_catalog.gd` | `core/data.gd` labels, `core/text.gd` | — | — |
 | `core/json_io.gd`, `core/data_rules.gd` | `validation*.gd` `_number`, `_schema` | `progression.gd` `_finite_number`, `_integer_between` | `catalog.gd` `_read` |
 | `core/det.gd` | sim rng picks, stable `sort_custom` | — | `battle_sim.gd` rng |
+| `core/achievements.gd` | — | — | `core/achievements.gd` catalog (also personal_best, switched over; one_more_upgrade, moonlit_burrow) |
 | `audio/synth.gd`, `audio/voice_pool.gd` | `audio_director.gd`, `music_director.gd` | `game_audio.gd` cooldowns | — |
 | `audio/levels.gd` | bus volumes in `settings_store.gd` | `game_audio.gd` `_level` | — |
 | `audio/ambience.gd` | — (new) | — | ambience beds |
@@ -137,6 +138,26 @@ stepping, `max_backlog` keeps a short backlog after; `alpha()` blends views.
 `GridPaths.new(region, diagonals)`; `set_blocked`/`block_rect` from the
 game's obstacles; `route(from, to)` (tiles, start left out), `reachable`,
 `length` (diagonal ~1.41), `nearest_walkable`, `walkable`/`blocked`.
+
+**`achievements.gd`**: an achievement catalog and the bookkeeping four games
+wrote around theirs. `load_entries(entries, errors, context, text_keys)` checks
+unique ids, the game's text fields and an optional `hidden`. The earned list
+stays the game's own Array, in whatever save it already lives in, and is
+changed in place. `earn(earned, met)` keeps it in catalog order and returns
+only the new ids, so a toast, Steam call or milestone fires once; unknown ids
+are rule typos and go to `push_error`. `earn_where(earned, rule)` asks a
+catalog-driven rule about each unearned entry. Saves read back
+tolerantly with `clean(values)` (removed achievements dropped) or strictly with
+`save_problems(values, context)`. `count`, `is_secret` and
+`next_unseen`/`mark_seen` (a game-owned `seen` list) cover the grid and the
+"you earned this" queue. Rules, text, rewards and store sync stay the game's.
+
+```gdscript
+static var list := Achievements.new()
+list.load_entries(data.achievements, errors, "achievements.json", ["name", "line"])
+for id in list.earn(meta.achievements, Rules.after_fight(battle)):
+    toast(list.entry(id).name)
+```
 
 ## storage
 
