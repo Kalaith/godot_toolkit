@@ -9,6 +9,8 @@ extends RefCounted
 ##     palette.accent = Color("e2bf7c")
 ##     palette.display_font = preload("res://assets/fonts/Title.ttf")
 
+const Contrast = preload("res://addons/hatchery/ui/contrast.gd")
+
 var background := Color("12111a")
 var panel := Color("1d1b28")
 var panel_light := Color("2a2738")
@@ -50,6 +52,24 @@ func set_accessibility(colour_safe: bool, contrast: bool) -> void:
 	high_contrast = contrast
 	panel = Color(_standard.panel.darkened(0.4), 1.0) if contrast else _standard.panel
 	line = Color("f2e2b0") if contrast else _standard.line
+
+
+## The text/fill pairs UiKit draws that fall below WCAG contrast for their
+## size (see contrast.gd), one line each; empty when every one reads. Call it
+## from a game's checks after building its palette, and again after
+## `set_accessibility`, so a dim colour change fails a check instead of a
+## player's eyes.
+func contrast_problems() -> Array[String]:
+	return Contrast.problems([
+		["text on background", text, background, body_size],
+		["text on panel", text, panel, body_size],
+		["text on panel_light", text, panel_light, body_size],
+		["muted on panel", muted, panel, body_size],
+		["accent heading on panel", accent, panel, heading_size],
+		["text on button_fill", text, button_fill, body_size],
+		["text on button_primary", text, button_primary, body_size],
+		["text on button_pressed", text, button_pressed, body_size],
+	])
 
 
 ## Red when low, warn in the middle, accent, then good when high (0..1).

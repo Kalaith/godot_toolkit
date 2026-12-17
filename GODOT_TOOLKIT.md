@@ -319,6 +319,14 @@ static func _palette() -> Palette:
     return p
 ```
 
+**`contrast.gd`**: the WCAG contrast ratio (1 to 21), measured instead of
+judged on the author's monitor. `ratio(fg, bg)` composites a translucent
+foreground first, `passes(fg, bg, font_size)` asks 4.5:1 below 24 px and
+3:1 from there, `darken_until(fill, fg, font_size)` darkens a fill only as
+far as its label needs, and `problems(pairs)` words the failures.
+`Palette.contrast_problems()` runs it over every text/fill pair UiKit draws;
+the skeleton's `checks_standards.gd` calls it in standard and accessible modes.
+
 **`settings_panel.gd`**: the settings page both rebinding games built by hand:
 sections of sliders and toggles, key and pad capture with Esc to cancel, clear
 and reset, PageUp/PageDown and bumpers to change tab, B or `close_action` to
@@ -443,6 +451,12 @@ as `tools/capture_title.gd`. Extend it and override `window_size()`,
 **`check_module.gd`**: a base for check modules: `_check(name, ok, detail)`
 gathers failures and `return verdict()` ends a scenario with "" or what
 failed. A game's own base extends it with what its scenarios share.
+
+**`size_limits.gd`**: the shared size rule as a check. `problems(root)` lists
+every `.gd`, `.tscn`, `.json` and `.md` over 800 lines and every function over
+400, counting every physical line. It skips hidden folders, `addons`,
+`builds`, `exports` and plain folder entries of the root's `.gitignore`. A
+missing root fails. The skeleton's `checks_standards.gd` runs it on `res://`.
 
 ## telemetry
 
