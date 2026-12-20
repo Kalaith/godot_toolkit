@@ -1,11 +1,13 @@
 extends RefCounted
 ## Picks the layout size so text keeps its pixel size and a bigger screen
 ## shows more room instead of bigger letters. Lifted from spiritwright.
+## Games are designed and checked at `FULL` (1920x1080). `SMALLEST` is only a
+## floor that keeps small windows readable, never a size to design for.
 ##   - `full` (1920x1080) and up: scaled so the layout is at least `full`
 ##     (a 4K screen doubles);
 ##   - between `smallest` and `full`: one layout unit per screen point, the
 ##     layout is the window;
-##   - smaller than `smallest` (1280x720): shrunk so the layout is still
+##   - smaller than `smallest`: shrunk so the layout is still
 ##     `smallest`.
 ## A screen point is a physical pixel divided by the OS display scale
 ## (`DisplayServer.screen_get_scale`: Retina, Wayland, a browser's
@@ -25,10 +27,11 @@ extends RefCounted
 ##     ScreenFit.watch(get_tree().root, ScreenFit.FULL, Vector2(1280, 800))  # a 16:10 floor
 ##
 ## Layout code reads `ScreenFit.layout_size(self)` instead of a hardcoded
-## 1280x720, and follows `resized` (or the window's `size_changed`) rather
+## size, and follows `resized` (or the window's `size_changed`) rather
 ## than reading the size once in `_ready`.
 
 const FULL := Vector2(1920, 1080)
+## The floor for small windows, not a design target. The only place it is written.
 const SMALLEST := Vector2(1280, 720)
 const META := "hatchery_screen_fit"
 

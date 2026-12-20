@@ -223,10 +223,10 @@ string choices) plus optional bindings, tolerates files missing newer keys,
 and saves through `JsonSave`. **`display.gd`** answers headless/web/can-quit
 questions and handles fullscreen and UI scale.
 
-**`screen_fit.gd`** gives a real 1920x1080 layout on a 1080p screen instead
-of a 1280x720 one stretched 1.5x: `ScreenFit.watch(get_tree().root)` sets
-`content_scale_size` on every resize, one unit per screen point between
-1280x720 and 1920x1080, scaled up past that, shrunk below. It divides by the
+**`screen_fit.gd`** gives a real 1920x1080 layout, the one size games are
+designed and checked at: `ScreenFit.watch(get_tree().root)` sets
+`content_scale_size` on every resize, one unit per screen point up to
+1920x1080, scaled up past that, shrunk below the `SMALLEST` floor. It divides by the
 OS display scale, takes the full and smallest sizes as arguments (a 16:10
 game can floor at 1280x800), and leaves `content_scale_factor` to the
 Interface size. Pair it with a 1920x1080 `canvas_items`/`expand` viewport;

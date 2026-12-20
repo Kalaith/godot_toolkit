@@ -81,7 +81,7 @@ func check_ui_kit_and_settings_panel_build():
 	page.slider_text = func(key: String, value: float) -> String: return "x%.1f" % (value * 2.0) if key == "size" else "%d%%" % roundi(value * 100.0)
 	page.text = func(key: String, english: String) -> String: return english.to_upper() if key == "settings_back" else english
 	var host := Control.new()
-	host.size = Vector2(1280, 720)
+	host.size = Vector2(1920, 1080)
 	host.add_child(page)
 	page._ready()
 	page.refresh()

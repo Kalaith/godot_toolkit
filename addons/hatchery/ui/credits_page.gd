@@ -90,7 +90,7 @@ func _fit_panel() -> void:
 		return
 	var screen: Vector2 = size
 	if screen.x <= 0.0 or screen.y <= 0.0:
-		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080)
 	_panel.custom_minimum_size = (screen * panel_share).floor()
 
 
