@@ -11,7 +11,7 @@ extends SceneTree
 ##         await seconds(1.5)
 ##         await shot("02_map")
 ##
-## Run: godot --path . --script res://tools/capture.gd -- [--size=1280x720]
+## Run: godot --path . --script res://tools/capture.gd -- [--size=1920x1080]
 ##
 ## Input as a player gives it goes through the helpers below (input_feed.gd):
 ## `await press_pad(JOY_BUTTON_A)`, `press_key`, `press_action`, `click`,

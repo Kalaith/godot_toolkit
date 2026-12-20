@@ -6,7 +6,7 @@ The shared library for WebHatchery's Godot games, not a game. Read `README.md` a
 - Move something in only when two or more games need it. Game rules, content, art and text stay in the games.
 - When a module lands or improves, move the games with their own copy over to it in the same piece of work, committing in each game's repository.
 - Never declare `class_name`. Configuration comes from the caller; no game names or paths in the library.
-- Code must work under both the Compatibility and Forward+ renderers, and at 1920x1080 and 1280x720.
+- Code must work under both the Compatibility and Forward+ renderers, at 1920x1080.
 - Checks: `tools/parse_all.gd` and `tools/self_checks.gd`. Try the publisher with `-DryRun` only; never deploy from here.
 - Commit messages say what changed for the games that use the toolkit.
 

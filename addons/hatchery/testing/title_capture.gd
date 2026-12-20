@@ -27,7 +27,7 @@ var _failed: bool = false
 
 ## The game's one capture size.
 func window_size() -> Vector2i:
-	return Vector2i(1280, 720)
+	return Vector2i(1920, 1080)
 
 
 ## The startup shot's name.

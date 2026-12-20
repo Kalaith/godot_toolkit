@@ -26,7 +26,7 @@
   .\tools\Capture.ps1
   .\tools\Capture.ps1 -Tour res://tools/capture_settings.gd
   .\tools\Capture.ps1 -Screens lab,shop -GameArgs '--text-size=1'
-  .\tools\Capture.ps1 -Resolution 1280x720
+  .\tools\Capture.ps1 -Resolution 1920x1080
 #>
 param(
     [string]$Tour = 'res://tools/capture.gd',
