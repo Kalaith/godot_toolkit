@@ -16,8 +16,9 @@ extends Node
 ## It never blocks or slows the game: events queue in memory and go out in
 ## batches on one HTTPRequest (signals_queue.gd). Run reports and the session
 ## end are also kept on disk, so a report the player quit before sending goes
-## out next launch. The random installation id and the milestones already
-## sent live in their own user:// file, never in a game's progress file.
+## out next launch. The only id is a random one made fresh each launch and
+## never stored for reuse, so nothing links one launch to another. The
+## milestones already sent live in their own user:// file, on this device only.
 ## Reports must pass report_rules.gd; one that does not is reported with
 ## push_error and dropped, so it cannot sink its batch.
 ##
@@ -54,7 +55,7 @@ var is_playing: Callable = func() -> bool: return false
 var status: String = "not started"
 ## Replaces the configured endpoint (a game check's local server; never the live portal).
 var endpoint_override: String = ""
-## Where the ids and the unsent events are kept (checks use their own files).
+## Where the sent milestones and the unsent events are kept (checks use their own files).
 var ids_path: String = IDS_PATH
 var queue_path: String = QUEUE_PATH
 
@@ -62,7 +63,6 @@ var _allowed: bool = false
 var _enabled: bool = false
 var _config: Dictionary = {}
 var _envelope: Dictionary = {}
-var _installation_id: String = ""
 var _session_id: String = ""
 var _milestones: Array[String] = []
 var _queue: SignalsQueue
@@ -101,6 +101,7 @@ func start(config_path: String, allowed: bool, on: bool, steam: bool) -> void:
 	}
 	_queue = SignalsQueue.new(queue_path, KEPT)
 	_queue.send = _send
+	_load_milestones()
 	_http = HTTPRequest.new()
 	_http.timeout = REQUEST_TIMEOUT
 	add_child(_http)
@@ -118,7 +119,6 @@ func set_enabled(on: bool) -> void:
 		_queue.clear()
 		return
 	status = ""
-	_load_ids()
 	_queue.load_kept()
 	_session_id = _random_id()
 	_last_tick = Time.get_ticks_msec()
@@ -140,7 +140,7 @@ func milestone_once(name: String) -> void:
 	if not _enabled or _milestones.has(name):
 		return
 	_milestones.append(name)
-	_save_ids()
+	_save_milestones()
 	_track("milestone", name)
 
 
@@ -231,7 +231,7 @@ func _track(event_name: String, value: String = "", data: Dictionary = {}) -> vo
 	if not _enabled:
 		return
 	var event: Dictionary = {
-		"event_id": _random_id(), "installation_id": _installation_id, "session_id": _session_id,
+		"event_id": _random_id(), "session_id": _session_id,
 		"event": event_name, "active_seconds": roundi(_active), "session_elapsed_seconds": roundi(_elapsed),
 	}
 	if not value.is_empty():
@@ -269,21 +269,21 @@ func _random_id() -> String:
 	return Crypto.new().generate_random_bytes(16).hex_encode()
 
 
-func _load_ids() -> void:
+func _load_milestones() -> void:
 	var saved: Variant = JsonIo.from_bytes(AtomicFile.read_bytes(ids_path))
-	var id: String = str(saved.get("installation_id", "")) if saved is Dictionary else ""
 	_milestones.clear()
-	if id.length() == 32:
-		_installation_id = id
-		if saved.get("milestones") is Array:
-			for name: Variant in saved["milestones"]:
-				_milestones.append(str(name))
+	if not saved is Dictionary:
 		return
-	_installation_id = _random_id()
-	_save_ids()
+	if saved.get("milestones") is Array:
+		for name: Variant in saved["milestones"]:
+			_milestones.append(str(name))
+	if saved.has("installation_id"):
+		# Older builds kept a permanent id here: erase it, from the backup too.
+		_save_milestones()
+		AtomicFile.remove_all(ids_path + AtomicFile.BAK)
 
 
-func _save_ids() -> void:
-	var error: String = AtomicFile.write(ids_path, JsonIo.bytes({"schema_version": 1, "installation_id": _installation_id, "milestones": _milestones}))
+func _save_milestones() -> void:
+	var error: String = AtomicFile.write(ids_path, JsonIo.bytes({"schema_version": 1, "milestones": _milestones}))
 	if not error.is_empty():
-		push_warning("Hatchery Signals ids not saved: " + error)
+		push_warning("Hatchery Signals milestones not saved: " + error)

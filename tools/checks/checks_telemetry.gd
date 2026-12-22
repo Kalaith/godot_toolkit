@@ -3,6 +3,7 @@ extends RefCounted
 ## validator, the queue batches, retries, drops refused batches and keeps the
 ## right events across a quit with their numbers still integers, and the
 ## config and launch gating behave. No network: the queue's sender is faked.
+const SignalsClient = preload("res://addons/hatchery/telemetry/signals_client.gd")
 const SignalsQueue = preload("res://addons/hatchery/telemetry/signals_queue.gd")
 const SignalsConfig = preload("res://addons/hatchery/telemetry/signals_config.gd")
 const ReportRules = preload("res://addons/hatchery/telemetry/report_rules.gd")
@@ -113,6 +114,52 @@ func check_queue_keeps_reports_across_a_quit():
 		Expect.truthy(restored["active_seconds"] is int, "seconds come back as an int"),
 		Expect.truthy(restored["data"]["player"]["claw"] is int, "nested counts come back as ints"),
 		Expect.falsy(FileAccess.file_exists(path), "clearing removes the file"),
+	])
+
+
+## Older builds saved a permanent id. The client must erase it (and the backup
+## copy), keep the sent milestones, and send only a fresh id per launch.
+func check_no_permanent_id_is_kept_or_sent():
+	var ids: String = Expect.scratch_path("ids.json")
+	var unsent: String = Expect.scratch_path("ids_queue.json")
+	var config: String = Expect.scratch_path("ids_config.json")
+	var old_id: String = "ab".repeat(16)
+	AtomicFile.write(config, JsonIo.bytes({"schema_version": 1, "endpoint": "https://example.test/events", "game": "demo_game", "write_key": "k-1"}))
+	var old_ids: PackedByteArray = JsonIo.bytes({"schema_version": 1, "installation_id": old_id, "milestones": ["first_win"]})
+	AtomicFile.write(ids, old_ids)
+	AtomicFile.write(ids, old_ids)
+	var old_event: Dictionary = _event("run_ended", 1)
+	old_event["installation_id"] = old_id
+	AtomicFile.write(unsent, JsonIo.bytes({"schema_version": 1, "events": [old_event]}))
+	var sessions: Array[String] = []
+	var names: Array[String] = []
+	var leaks: int = 0
+	var off_erased: bool = false
+	for launch in range(3):
+		var client := SignalsClient.new()
+		client.ids_path = ids
+		client.queue_path = unsent
+		client.endpoint_override = "http://127.0.0.1:1/events"
+		client.queued.connect(func(event: Dictionary) -> void: names.append(str(event.get("value", event["event"]))))
+		# The first launch has stats switched off: the old id must go anyway.
+		client.start(config, true, false, false)
+		if launch == 0:
+			off_erased = not FileAccess.get_file_as_string(ids).contains(old_id) and not FileAccess.file_exists(ids + AtomicFile.BAK)
+		else:
+			client.set_enabled(true)
+			client.milestone_once("first_win")
+			client.milestone_once("second_win")
+			sessions.append(client._session_id)
+			for event: Dictionary in client._queue.events:
+				leaks += 1 if event.has("installation_id") else 0
+		client.free()
+	AtomicFile.remove_all(unsent)
+	return Expect.all([
+		Expect.truthy(off_erased, "the old id is erased from the file and its backup, even with stats off"),
+		Expect.equal(leaks, 0, "no event carries a permanent id, restored ones included"),
+		Expect.truthy(sessions.size() == 2 and sessions[0] != sessions[1], "each launch has its own id"),
+		Expect.falsy(names.has("first_win"), "a milestone sent by an older build is not sent again"),
+		Expect.equal(names.count("second_win"), 1, "a new milestone is sent once across launches"),
 	])
 
 

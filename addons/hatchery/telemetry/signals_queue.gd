@@ -104,7 +104,9 @@ func load_kept() -> void:
 	var restored: Array[Dictionary] = []
 	for event: Variant in saved["events"]:
 		if event is Dictionary and str(event.get("event_id", "")).length() == 32:
-			restored.append(JsonIo.whole_numbers(event))
+			var kept: Dictionary = JsonIo.whole_numbers(event)
+			kept.erase("installation_id")  # The permanent id older builds sent.
+			restored.append(kept)
 	restored.append_array(events)
 	events = restored
 

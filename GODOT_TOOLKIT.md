@@ -485,12 +485,13 @@ Anonymous play statistics for Hatchery Signals (`apps/game_analytics` in the
 WebHatchery repo; its `docs/EVENT_CONTRACT.md` is the contract). Every game
 reports to the live portal, `https://webhatchery.au/game_analytics`, from
 local, preview and production builds alike; each batch says where it came
-from (`dev`, `preview`, `itch`, `webhatchery`, `steam`, `desktop`).
+from (`dev`, `preview`, `itch`, `webhatchery`, `steam`, `desktop`). The only id
+sent is a random one made fresh each launch: never add one that lasts longer.
 
 **`signals_client.gd`**: the Node a game adds once per launch. `start(config_path,
 allowed, on, steam)`, then `set_enabled(on)` from the opt-out setting (key
 `SETTING_KEY`, English label `SETTING_LABEL`), `milestone(name)`,
-`milestone_once(name)` (once per installation), `run_started(report)` /
+`milestone_once(name)` (once per installation, from a list kept on the device), `run_started(report)` /
 `run_ended(report)` / `run_seconds()`, `demo_completed()`,
 `full_game_clicked()` and `game_completed()`. Sessions, minute heartbeats of
 active play (real time, window focused, playing or input in the last 45 s) and
