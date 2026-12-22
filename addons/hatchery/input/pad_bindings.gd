@@ -18,6 +18,13 @@ const NAMES: Array[String] = [
 var actions: Dictionary
 ## Buttons the game keeps for itself (e.g. Start for settings, B for back).
 var reserved: Array[int] = []
+## When an action is newer than a saved mapping and its default button is taken,
+## it gets the first free button from this list.
+var spares: Array[int] = [
+	JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER,
+	JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_BACK, JOY_BUTTON_A,
+	JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT,
+]
 
 
 func _init(action_labels: Dictionary, fixed_buttons: Array[int] = []) -> void:
@@ -45,12 +52,17 @@ func allowed(button: int) -> bool:
 	return button >= 0 and button < NAMES.size() and not button in reserved
 
 
+## Saved mappings may omit actions added since they were written: `normalized`
+## gives those a button.
 func valid(mapping: Variant) -> bool:
-	if not mapping is Dictionary or mapping.size() != actions.size():
+	if not mapping is Dictionary:
 		return false
+	for action in mapping:
+		if not actions.has(action):
+			return false
 	var used: Array[int] = []
-	for action in actions:
-		var button: Variant = mapping.get(action)
+	for action in mapping:
+		var button: Variant = mapping[action]
 		if not (button is int or button is float) or not is_finite(float(button)) or float(button) != floorf(float(button)):
 			return false
 		if not allowed(int(button)) or used.has(int(button)):
@@ -70,10 +82,26 @@ func change_error(mapping: Dictionary, action: String, button: int) -> String:
 	return ""
 
 
+## A validated mapping with integral buttons (JSON numbers arrive as floats);
+## actions missing from it take their default button, or a spare when the
+## player already uses that button elsewhere.
 func normalized(mapping: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
+	var used: Array[int] = []
+	for action in mapping:
+		used.append(int(mapping[action]))
+	var fresh: Dictionary = defaults()
 	for action in actions:
-		result[action] = int(mapping[action])
+		if mapping.has(action):
+			result[action] = int(mapping[action])
+			continue
+		var button: int = int(fresh[action])
+		for spare in [button] + spares:
+			if allowed(spare) and not used.has(spare):
+				button = spare
+				break
+		result[action] = button
+		used.append(button)
 	return result
 
 

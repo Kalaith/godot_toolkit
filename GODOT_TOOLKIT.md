@@ -199,7 +199,7 @@ the step set it further), `{}` to fail it, or null to stop where it got.
 **`key_bindings.gd`** and **`pad_bindings.gd`** are the two games' binding
 scripts as instances: pass the action-to-label dictionary, read defaults from
 project.godot, validate saved mappings, `apply` without disturbing other
-event types. Missing newer actions take their default or a spare key. Errors
+event types. Missing newer actions take their default or a spare key or button. Errors
 are codes (`bind_key_taken|E|interact`) worded by the game or by `describe`.
 
 Text that names a key writes `{key:<action>}` instead of the letter, and the

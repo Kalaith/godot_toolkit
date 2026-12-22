@@ -87,6 +87,17 @@ func check_pad_bindings():
 	])
 
 
+func check_newer_action_takes_a_free_button():
+	var pad := PadBindings.new(PAD_ACTIONS)
+	return Expect.all([
+		Expect.truthy(pad.valid({"jump": 0.0}), "a mapping missing a newer action is valid"),
+		Expect.falsy(pad.valid({"jump": 0, "gone": 3}), "an unknown action is not"),
+		Expect.falsy(pad.valid({"jump": 3, "interact": 3}), "nor is a duplicate"),
+		Expect.equal(pad.normalized({"jump": 0.0}), {"jump": 0, "interact": 2}, "the newer action takes its default"),
+		Expect.equal(pad.normalized({"jump": 2.0}), {"jump": 2, "interact": 3}, "or the first spare when that is taken"),
+	])
+
+
 func check_settings_store_round_trip_and_tolerance():
 	var path: String = Expect.scratch_path("settings.json")
 	var settings := SettingsStore.new({"master": 1.0, "muted": false, "quality": "high", "fov": 70.0}, path)
