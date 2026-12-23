@@ -54,7 +54,8 @@ const SettingsStore = preload("res://addons/hatchery/settings/settings_store.gd"
 For publishing, copy `templates/publish.ps1` and `templates/publish-itch.ps1`
 beside the game's `project.godot`. They dot-source
 `../godot_toolkit/publishing/Publisher.ps1` (override with `-ToolkitDir`), and
-read the game's existing `publish.json`.
+read the game's existing `publish.json`. `publish.ps1` builds and deploys the
+web export only; add `-Windows` to build and deploy the Windows ZIP as well.
 
 ## Standard project layout
 

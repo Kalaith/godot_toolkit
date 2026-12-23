@@ -72,13 +72,20 @@ function Resolve-PublishButler([string]$Requested) {
 }
 
 # Pushes the latest verified build to each requested itch channel
-# ('html5', 'windows', or 'all' for every channel this game builds).
+# ('html5', 'windows', or 'all' for every channel the build holds).
 function Invoke-PublishItch($Info, [string]$Channel, [string]$ButlerPath, [string]$UserVersion, [switch]$Preview, [switch]$Status, [switch]$DryRun) {
     $channels = if ($Channel -eq 'all') { @($Info.Itch.Keys | Sort-Object) } else { @($Channel) }
     foreach ($name in $channels) {
         if (-not $Info.Itch.ContainsKey($name)) { throw "This game has no $name build or itch channel." }
     }
-    if (-not $Status) { $build = Read-PublishBuild $Info }
+    if (-not $Status) {
+        $build = Read-PublishBuild $Info
+        if ('windows' -in $channels -and 'windows' -notin $build.Targets) {
+            if ($Channel -ne 'all') { throw 'The latest build has no Windows export. Run .\publish.ps1 -BuildOnly -Windows first.' }
+            Write-Host 'Skipping the windows channel: the latest build is web only.'
+            $channels = @($channels | Where-Object { $_ -ne 'windows' })
+        }
+    }
     if (-not $DryRun) { $butler = Resolve-PublishButler $ButlerPath }
     foreach ($name in $channels) {
         $target = "$($Info.Config.itch_target):$($Info.Itch[$name])"

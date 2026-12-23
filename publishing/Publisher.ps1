@@ -13,8 +13,12 @@
 #   itch_target    owner/game
 #   itch_channels  { "html5": "...", "windows": "..." } for the targets built
 #
-# A web game deploys its export plus Apache headers (web.htaccess). A
-# Windows-only game deploys its ZIP and a download page made from
+# A build holds only the web export unless Windows is asked for
+# (publish.ps1 -Windows). Its manifest records which targets it holds, and
+# deployments and itch pushes follow that.
+#
+# A web game deploys its export plus Apache headers (web.htaccess), and its
+# Windows ZIP when the build has one. A Windows-only game deploys its ZIP and a download page made from
 # download.html. A game may override either file with its own copy in
 # tools/publishing/. A `licences/` folder beside project.godot ships its *.txt
 # files beside the executable.
@@ -65,6 +69,13 @@ function Get-PublishProject([string]$ProjectDir) {
     }
     if ($exe -notmatch '^[A-Za-z0-9_-]+\.exe$') { throw 'Invalid executable name; use Name.exe.' }
     return [pscustomobject]@{ Root = $root; Slug = $config.slug; Config = $config; Exe = $exe; Targets = $targets; Itch = $itch; Web = ('web' -in $targets) }
+}
+
+# What a new build exports: web alone, plus Windows when asked for.
+function Get-PublishBuildTargets($Info, [switch]$Windows) {
+    if ($Windows) { return $Info.Targets }
+    if (-not $Info.Web) { throw "$($Info.Slug) has no web target. Pass -Windows to build it." }
+    return 'web'
 }
 
 # A game's own copy in tools/publishing/ wins over the toolkit's.
@@ -180,19 +191,20 @@ function Invoke-PublishGodot([string]$Executable, [string[]]$Arguments, [string]
     if ($exitCode -ne 0 -or $errors) { throw "Godot failed (exit $exitCode). Inspect $Log" }
 }
 
-function New-PublishBuild($Info, [string]$RequestedGodot) {
+function New-PublishBuild($Info, [string]$RequestedGodot, [switch]$Windows) {
+    $targets = @(Get-PublishBuildTargets $Info -Windows:$Windows)
     $godot = Resolve-PublishGodot $Info $RequestedGodot
     $buildRoot = Join-Path $Info.Root 'builds/publish'
     $id = [guid]::NewGuid().ToString('N')
     $directory = Join-Path $buildRoot $id
-    New-Item -ItemType Directory -Path "$directory/windows" -Force | Out-Null
+    New-Item -ItemType Directory -Path $directory -Force | Out-Null
     # Export mode performs the editor import before exporting. A separate
     # --import invocation hits a known automatic-shutdown exit 1 on this machine.
     [IO.File]::WriteAllText((Join-Path $Info.Root 'builds/.gdignore'), '')
     if (Test-Path -LiteralPath (Join-Path $Info.Root 'exports')) {
         [IO.File]::WriteAllText((Join-Path $Info.Root 'exports/.gdignore'), '')
     }
-    if ($Info.Web) {
+    if ('web' -in $targets) {
         New-Item -ItemType Directory -Path "$directory/web" -Force | Out-Null
         Invoke-PublishGodot $godot @('--headless', '--path', $Info.Root, '--export-release', 'Web', "$directory/web/index.html") "$directory/web-export.log"
         foreach ($file in $script:WebFiles) {
@@ -204,12 +216,15 @@ function New-PublishBuild($Info, [string]$RequestedGodot) {
             if ($file.Length -gt 200MB -or $file.FullName.Substring($directory.Length + 5).Length -gt 240) { throw 'Web export exceeds itch file limits.' }
         }
     }
-    Invoke-PublishGodot $godot @('--headless', '--path', $Info.Root, '--export-release', 'Windows Desktop', "$directory/windows/$($Info.Exe)") "$directory/windows-export.log"
-    if (-not (Test-Path -LiteralPath "$directory/windows/$($Info.Exe)" -PathType Leaf)) { throw 'Windows export missing.' }
-    foreach ($licence in Get-ChildItem -LiteralPath (Join-Path $Info.Root 'licences') -Filter '*.txt' -File -ErrorAction SilentlyContinue) {
-        Copy-Item -LiteralPath $licence.FullName -Destination "$directory/windows/" -Force
+    if ('windows' -in $targets) {
+        New-Item -ItemType Directory -Path "$directory/windows" -Force | Out-Null
+        Invoke-PublishGodot $godot @('--headless', '--path', $Info.Root, '--export-release', 'Windows Desktop', "$directory/windows/$($Info.Exe)") "$directory/windows-export.log"
+        if (-not (Test-Path -LiteralPath "$directory/windows/$($Info.Exe)" -PathType Leaf)) { throw 'Windows export missing.' }
+        foreach ($licence in Get-ChildItem -LiteralPath (Join-Path $Info.Root 'licences') -Filter '*.txt' -File -ErrorAction SilentlyContinue) {
+            Copy-Item -LiteralPath $licence.FullName -Destination "$directory/windows/" -Force
+        }
+        Compress-Archive -Path "$directory/windows/*" -DestinationPath "$directory/$($Info.Slug)_windows.zip"
     }
-    Compress-Archive -Path "$directory/windows/*" -DestinationPath "$directory/$($Info.Slug)_windows.zip"
     $records = @()
     foreach ($file in Get-ChildItem -LiteralPath $directory -Recurse -File | Where-Object { $_.Extension -ne '.log' }) {
         $records += [ordered]@{
@@ -217,7 +232,7 @@ function New-PublishBuild($Info, [string]$RequestedGodot) {
             sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
         }
     }
-    Write-PublishJson "$directory/manifest.json" ([ordered]@{ schema = 1; slug = $Info.Slug; targets = $Info.Targets; created_utc = [DateTime]::UtcNow.ToString('o'); files = $records })
+    Write-PublishJson "$directory/manifest.json" ([ordered]@{ schema = 1; slug = $Info.Slug; targets = $targets; created_utc = [DateTime]::UtcNow.ToString('o'); files = $records })
     # The pointer changes only after every export and the packaging succeeded.
     Write-PublishJson "$buildRoot/latest.tmp" @{ id = $id }
     Move-Item -LiteralPath "$buildRoot/latest.tmp" -Destination "$buildRoot/latest.json" -Force
@@ -233,10 +248,13 @@ function Read-PublishBuild($Info) {
     $directory = Join-Path $buildRoot $id
     $manifest = Get-Content -LiteralPath "$directory/manifest.json" -Raw | ConvertFrom-Json
     if ($manifest.schema -ne 1 -or $manifest.slug -ne $Info.Slug) { throw 'Invalid build manifest.' }
-    $folders = @('windows')
-    $required = @("windows/$($Info.Exe)", "$($Info.Slug)_windows.zip")
-    if ($Info.Web) {
-        $folders += 'web'
+    $targets = @(Get-PublishProperty $manifest 'targets' $Info.Targets)
+    if ($targets.Count -eq 0 -or ($targets | Where-Object { $_ -notin $Info.Targets })) { throw 'Build targets do not match publish.json. Rebuild before publishing.' }
+    if ($Info.Web -and 'web' -notin $targets) { throw 'The build has no web export. Rebuild before publishing.' }
+    $folders = $targets
+    $required = @()
+    if ('windows' -in $targets) { $required += @("windows/$($Info.Exe)", "$($Info.Slug)_windows.zip") }
+    if ('web' -in $targets) {
         $required += $script:WebFiles | ForEach-Object { "web/$_" }
     }
     $pattern = '^((' + ($folders -join '|') + ')/[a-zA-Z0-9._-]+|[a-z0-9_-]+_windows\.zip)$'
@@ -259,7 +277,7 @@ function Read-PublishBuild($Info) {
             }
         }
     }
-    return [pscustomobject]@{ Directory = $directory; Manifest = $manifest }
+    return [pscustomobject]@{ Directory = $directory; Manifest = $manifest; Targets = $targets }
 }
 
 # A Windows-only game's web page: a download page generated from download.html.
@@ -280,7 +298,9 @@ function Get-PublishSiteFiles($Build, $Info) {
         foreach ($file in Get-ChildItem -LiteralPath "$($Build.Directory)/web" -File | Sort-Object Name) {
             if ($file.Name -ne 'index.html') { $files += [pscustomobject]@{ Source = $file.FullName; Name = $file.Name } }
         }
-        $files += [pscustomobject]@{ Source = "$($Build.Directory)/$($Info.Slug)_windows.zip"; Name = "$($Info.Slug)_windows.zip" }
+        if ('windows' -in $Build.Targets) {
+            $files += [pscustomobject]@{ Source = "$($Build.Directory)/$($Info.Slug)_windows.zip"; Name = "$($Info.Slug)_windows.zip" }
+        }
         $files += [pscustomobject]@{ Source = (Get-PublishAsset $Info 'web.htaccess'); Name = '.htaccess' }
         $files += [pscustomobject]@{ Source = "$($Build.Directory)/web/index.html"; Name = 'index.html' }
     } else {

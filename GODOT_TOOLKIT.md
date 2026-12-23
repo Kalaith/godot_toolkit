@@ -523,7 +523,10 @@ sits in its settings.
 `publishing/Publisher.ps1` merges the three games' publishers. `publish.json`
 gains two optional fields: `targets` (`["web", "windows"]` or `["windows"]`,
 inferred from `itch_channels` when absent) and `executable` (inferred from
-`display_name` when absent). Web games deploy the export with `web.htaccess`;
+`display_name` when absent). `publish.ps1` exports web only unless `-Windows` is
+passed; the build's manifest records its targets, and `-SkipBuild` and
+`publish-itch.ps1` follow it (a web-only build skips the itch windows channel).
+Web games deploy the export with `web.htaccess`, plus the Windows ZIP if built;
 Windows-only games deploy their ZIP and a page from `download.html`. A game's
 own `tools/publishing/web.htaccess` or `download.html` overrides the shared
 one. A `licences/` folder ships beside the executable. The standard Godot
