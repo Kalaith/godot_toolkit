@@ -424,6 +424,20 @@ every MeshInstance3D is a draw call (again per shadow split and next_pass),
 so a primitive-built room drops from thousands of draws to hundreds.
 Familiar Disaster welds its furniture, room, mess and things with it.
 
+**`skin_mesher.gd`, `skin_shapes.gd`**: one continuous, bone-weighted skin over
+a list of blended shapes, sculpted at run time, so a body made of many parts
+has no visible joins. `SkinShapes` holds tapered capsules, each melting into
+those before it by its own `blend` (near 0 leaves a hard crease); extend it
+for other shapes. `SkinMesher.new(shapes, bones, cell, mirror)` makes the mesh
+arrays: with `mirror` only one half is described and computed, without it the
+two sides may differ. Extend it and override `_paint` for vertex colours.
+About 200 ms for a body at a 0.06 cell, so run it as a background job.
+Kaiju Bloodlines and Symbiosis sculpt their creatures with it.
+
+**`hard_mesh.gd`**: horns, tubes, plates, crystals, balls and lids gathered
+into one skinned surface, to sit on such a body. **`outline.gdshader`**: the ink
+outline, as the `next_pass` of the skin's material (`width`, `ink`).
+
 ## testing
 
 **`check_runner.gd`**: the headless scenario runner (bound_god's design):
