@@ -4,6 +4,8 @@ config_version=5
 [application]
 
 config/name="__GAME_NAME__"
+config/icon="res://addons/hatchery/branding/webhatchery.png"
+config/windows_native_icon="res://addons/hatchery/branding/webhatchery.ico"
 config/version="0.1.0"
 config/description="__GAME_NAME__"
 run/main_scene="res://scenes/main.tscn"

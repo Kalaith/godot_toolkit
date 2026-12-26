@@ -30,6 +30,11 @@ commit. Every game made from it has one layout, 1920x1080, scaled to the
 window with bars where the shape differs. The placeholder parts to replace are `scripts/rules/run.gd` (the
 state a save carries) and `scripts/presentation/play_screen.gd`.
 
+New games use the WebHatchery dragon hatchling in `addons/hatchery/branding/`.
+When a game gets its own icon, change `config/icon` in the `[application]`
+section of `project.godot` and replace or clear `config/windows_native_icon`
+so Windows picks up the new artwork too.
+
 ## Use in a game
 
 The code lives in `addons/hatchery/` and must appear in a game as
