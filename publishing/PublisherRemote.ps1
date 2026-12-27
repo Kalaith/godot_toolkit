@@ -73,6 +73,15 @@ function Resolve-PublishButler([string]$Requested) {
 
 # Pushes the latest verified build to each requested itch channel
 # ('html5', 'windows', or 'all' for every channel the build holds).
+# Butler's sign-in for the account that owns the page: a login saved as
+# ~/.config/itch/butler_creds_<owner>, otherwise butler's default one.
+# Create it with: butler -i <that path> login
+function Get-PublishButlerIdentity([string]$Target) {
+    $path = Join-Path $HOME ".config/itch/butler_creds_$($Target.Split('/')[0])"
+    if (Test-Path -LiteralPath $path -PathType Leaf) { return @('-i', (Resolve-Path -LiteralPath $path).Path) }
+    return @()
+}
+
 function Invoke-PublishItch($Info, [string]$Channel, [string]$ButlerPath, [string]$UserVersion, [switch]$Preview, [switch]$Status, [switch]$DryRun) {
     $channels = if ($Channel -eq 'all') { @($Info.Itch.Keys | Sort-Object) } else { @($Channel) }
     foreach ($name in $channels) {
@@ -89,13 +98,14 @@ function Invoke-PublishItch($Info, [string]$Channel, [string]$ButlerPath, [strin
         }
     }
     if (-not $DryRun) { $butler = Resolve-PublishButler $ButlerPath }
+    $identity = @(Get-PublishButlerIdentity $Info.Config.itch_target)
     foreach ($name in $channels) {
         $target = "$($Info.Config.itch_target):$($Info.Itch[$name])"
-        if ($Status) { Invoke-PublishTool $butler @('status', $target); continue }
+        if ($Status) { Invoke-PublishTool $butler ($identity + @('status', $target)); continue }
         $source = if ($name -eq 'html5') { Join-Path $build.Directory 'web' } else { Join-Path $build.Directory 'windows' }
         if ($DryRun) { Write-Host "[dry-run] $source -> $target$(if ($UserVersion) { " (version $UserVersion)" })"; continue }
-        if ($Preview) { Invoke-PublishTool $butler @('push-preview', '--changes-only', $source, $target); continue }
-        $arguments = @('push', '--assume-yes', '--if-changed')
+        if ($Preview) { Invoke-PublishTool $butler ($identity + @('push-preview', '--changes-only', $source, $target)); continue }
+        $arguments = $identity + @('push', '--assume-yes', '--if-changed')
         if ($name -eq 'html5') { $arguments += '--auto-wrap' }
         if ($UserVersion) { $arguments += @('--userversion', $UserVersion) }
         $arguments += @($source, $target)
