@@ -191,7 +191,23 @@ function Invoke-PublishGodot([string]$Executable, [string[]]$Arguments, [string]
     if ($exitCode -ne 0 -or $errors) { throw "Godot failed (exit $exitCode). Inspect $Log" }
 }
 
-function New-PublishBuild($Info, [string]$RequestedGodot, [switch]$Windows) {
+# -Bump makes a release build: it raises the version first (see
+# PublisherVersion.ps1). Without it the build is a preview.
+function New-PublishBuild($Info, [string]$RequestedGodot, [switch]$Windows, [string]$Bump = '') {
+    if (-not $Bump) { return Export-PublishBuild $Info $RequestedGodot -Windows:$Windows }
+    $step = Step-PublishVersion $Info.Root $Bump
+    $built = $false
+    try {
+        $build = Export-PublishBuild $Info $RequestedGodot -Windows:$Windows -Release
+        $built = $true
+    } finally {
+        if (-not $built) { Undo-PublishVersion $step }
+    }
+    Save-PublishVersion $step
+    return $build
+}
+
+function Export-PublishBuild($Info, [string]$RequestedGodot, [switch]$Windows, [switch]$Release) {
     $targets = @(Get-PublishBuildTargets $Info -Windows:$Windows)
     $godot = Resolve-PublishGodot $Info $RequestedGodot
     $buildRoot = Join-Path $Info.Root 'builds/publish'
@@ -232,7 +248,7 @@ function New-PublishBuild($Info, [string]$RequestedGodot, [switch]$Windows) {
             sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
         }
     }
-    Write-PublishJson "$directory/manifest.json" ([ordered]@{ schema = 1; slug = $Info.Slug; targets = $targets; created_utc = [DateTime]::UtcNow.ToString('o'); files = $records })
+    Write-PublishJson "$directory/manifest.json" ([ordered]@{ schema = 1; slug = $Info.Slug; version = (Get-PublishVersion $Info.Root); release = [bool]$Release; targets = $targets; created_utc = [DateTime]::UtcNow.ToString('o'); files = $records })
     # The pointer changes only after every export and the packaging succeeded.
     Write-PublishJson "$buildRoot/latest.tmp" @{ id = $id }
     Move-Item -LiteralPath "$buildRoot/latest.tmp" -Destination "$buildRoot/latest.json" -Force
@@ -320,4 +336,5 @@ function Copy-PublishWebsite($Build, $Info, [string]$Destination) {
     }
 }
 
+. (Join-Path $PSScriptRoot 'PublisherVersion.ps1')
 . (Join-Path $PSScriptRoot 'PublisherRemote.ps1')

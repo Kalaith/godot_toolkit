@@ -80,6 +80,8 @@ function Invoke-PublishItch($Info, [string]$Channel, [string]$ButlerPath, [strin
     }
     if (-not $Status) {
         $build = Read-PublishBuild $Info
+        if (-not $Preview -and -not $DryRun) { Assert-PublishRelease $build }
+        if (-not $UserVersion) { $UserVersion = [string](Get-PublishProperty $build.Manifest 'version' '') }
         if ('windows' -in $channels -and 'windows' -notin $build.Targets) {
             if ($Channel -ne 'all') { throw 'The latest build has no Windows export. Run .\publish.ps1 -BuildOnly -Windows first.' }
             Write-Host 'Skipping the windows channel: the latest build is web only.'
@@ -91,7 +93,7 @@ function Invoke-PublishItch($Info, [string]$Channel, [string]$ButlerPath, [strin
         $target = "$($Info.Config.itch_target):$($Info.Itch[$name])"
         if ($Status) { Invoke-PublishTool $butler @('status', $target); continue }
         $source = if ($name -eq 'html5') { Join-Path $build.Directory 'web' } else { Join-Path $build.Directory 'windows' }
-        if ($DryRun) { Write-Host "[dry-run] $source -> $target"; continue }
+        if ($DryRun) { Write-Host "[dry-run] $source -> $target$(if ($UserVersion) { " (version $UserVersion)" })"; continue }
         if ($Preview) { Invoke-PublishTool $butler @('push-preview', '--changes-only', $source, $target); continue }
         $arguments = @('push', '--assume-yes', '--if-changed')
         if ($name -eq 'html5') { $arguments += '--auto-wrap' }

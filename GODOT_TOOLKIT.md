@@ -547,6 +547,14 @@ one. A `licences/` folder ships beside the executable. The standard Godot
 editor is found from `-GodotExe`, `GODOT_EXE`, or the installed copy in
 `C:\Program Files\Godot`.
 
+**Versions** (`publishing/PublisherVersion.ps1`): `config/version` in
+`project.godot` is the only place a game's version lives. `publish.ps1` with
+`-BuildOnly`, `-Production` or `-FTP` raises it (`-Bump patch|minor|major|none`,
+default patch) before exporting and commits it as "Version 1.2.3 (release)"; a
+failed build puts it back. Previews keep the number. `publish-itch.ps1` pushes
+under the build's version and refuses a preview build. To ship one build to both
+places, build once: `publish.ps1 -FTP -Windows`, then `publish-itch.ps1`.
+
 ## templates/game (new games)
 
 `tools/New-Game.ps1 -Name "<Display Name>"` starts a game from the skeleton
