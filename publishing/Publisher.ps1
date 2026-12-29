@@ -185,9 +185,12 @@ function Resolve-PublishGodot($Info, [string]$Requested) {
 
 function Invoke-PublishGodot([string]$Executable, [string[]]$Arguments, [string]$Log) {
     # Godot can log errors and still exit zero; inspect both signals.
+    # The editor's own leak report at exit is ignored: it appears when an export
+    # also has to register changed script classes, and the build is unaffected.
     & $Executable @Arguments *> $Log
     $exitCode = $LASTEXITCODE
-    $errors = Select-String -LiteralPath $Log -Pattern '(?m)^\s*(ERROR:|SCRIPT ERROR:|Error:)'
+    $errors = Select-String -LiteralPath $Log -Pattern '(?m)^\s*(ERROR:|SCRIPT ERROR:|Error:)' |
+        Where-Object { $_.Line -notmatch '^\s*ERROR: \d+ resources still in use at exit' }
     if ($exitCode -ne 0 -or $errors) { throw "Godot failed (exit $exitCode). Inspect $Log" }
 }
 
