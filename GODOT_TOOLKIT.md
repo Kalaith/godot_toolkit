@@ -433,7 +433,7 @@ Everything is made in code, so a new game starts from these. Pick by the look:
 | Machines and cabinets seen close up | `sculpt.gd` with `robot_steel.gdshader` | starforge, scrapyard_planet |
 | Simpler machines in one draw | `baked_model.gd` | starforge, scrapyard_planet |
 | Creatures with one seamless skin | `skin_mesher.gd`, `skin_shapes.gd`, `hard_mesh.gd` | kaiju_bloodlines, symbiosis |
-| Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom |
+| Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom, dreamspire, familiar_disaster, scrapyard_planet |
 | A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, scrapyard_planet, symbiosis, dawn_kingdom |
 | No stall in browsers when play begins | `warm_up.gd` | bound_god, symbiosis |
 
@@ -470,7 +470,9 @@ structure in world space, coloured by COLOR (`wear` 0 is new);
 **`sign_paint.gdshader`** is a stencil on such steel (`ink`, `wear`, `glow`).
 
 **`instances.gd`**: `build(mesh, places, colours, custom)` puts a copy of a mesh at
-every Transform3D in one draw.
+every Transform3D in one draw. For copies placed once; a few may be moved later
+through `node.multimesh`. Copies whose number changes, or that are all placed again
+every frame (birds, steam, thawing ice, building ghosts), fill a MultiMesh of their own.
 
 **`warm_up.gd`**: a hidden view that draws one material at a time behind the
 title. Extend it, light it as the game is lit, and give it steps with `later`.

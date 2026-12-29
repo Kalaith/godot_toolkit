@@ -19,6 +19,15 @@ only; rules, content, art and text stay in the games.
   action do not both fire on one press before adding it; a toolkit helper
   (input/) that adds it at startup would keep project files out of it.
 
+## Bugs
+
+- [ ] **The self-checks leak at exit** (30 December 2026). `tools/self_checks.gd`
+  passes, then Godot reports 27 leaked objects (mostly StyleBoxFlat, plus two
+  Buttons, images and text lines) and leaked text and canvas RIDs. A check
+  builds controls and does not free them; look first in `checks_input.gd`,
+  `checks_misc.gd` and `checks_settings.gd`. `--verbose` lists them. The noise
+  would hide a real leak.
+
 ## Adoption
 
 The toolkit already has these; the games still carry their own.
@@ -26,11 +35,6 @@ The toolkit already has these; the games still carry their own.
 - [ ] **Hidden-desktop `Capture.ps1`**: crownworthy, dead_end_town,
   definitely_not_a_mimic and one_more_upgrade still open an off-screen window;
   run `Sync-Project.ps1` on each and commit it there.
-
-- [ ] **More `draw/instances.gd`**: hand-written MultiMesh set-ups remain
-  (dreamspire floors and town, kaiju_bloodlines city, skyline and omens,
-  familiar_disaster firs, scrapyard_planet yard). Compare the copies'
-  `multimesh.buffer` before and after. Move each when next working on it.
 
 - [ ] **`core/data_files.gd`**: bound_god's and dreamspire's `data.gd` (a
   static cache of named files with lookups by id) now fit the registry:
