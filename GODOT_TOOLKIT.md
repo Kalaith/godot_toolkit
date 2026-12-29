@@ -27,7 +27,7 @@ by path; none declares a `class_name`.
 | `input/pointer_tap.gd` | — | `scripts/village_input.gd` | — |
 | `draw/shapes.gd` | — | `scripts/draw_shapes.gd` | map/golem drawing |
 | `draw/model_kit.gd`, `draw/ink.gdshader`, `draw/tube_mesh.gd` | — | — | — (familiar_disaster's `world/` kit and tube, and dreamspire's ink; switched over) |
-| `draw/limb_mesh.gd` | — | — | — (dreamspire `tower/figure.gd`, switched over; dawn_kingdom has a cousin) |
+| `draw/limb_mesh.gd` | — | — | — (dreamspire `tower/figure.gd`, and dawn_kingdom `character_engine/mesh_kit.gd`, switched over) |
 | `draw/baked_model.gd`, `draw/sculpt.gd`, `draw/rounded_box.gd`, steel shaders | — | — | — (starforge and scrapyard_planet `presentation/kit/`, switched over) |
 | `draw/warm_up.gd` | `presentation/warmup.gd` (built on it) | — | — (also symbiosis) |
 | `settings/display.gd` | fullscreen toggle, UI scale | fullscreen, web exit | — |
@@ -428,13 +428,13 @@ Everything is made in code, so a new game starts from these. Pick by the look:
 | To make | Use | Games using it |
 | --- | --- | --- |
 | Rounded, plainly coloured rooms, props and characters | `model_kit.gd`, then `mesh_weld.gd` | familiar_disaster (dreamspire: its ink) |
-| Arms, legs, trunks, posts, cloth: smooth and still | `limb_mesh.gd` | dreamspire |
+| Arms, legs, trunks, posts, cloth: smooth and still | `limb_mesh.gd` | dreamspire, dawn_kingdom |
 | Tails, legs, necks that bend every frame | `tube_mesh.gd` | familiar_disaster |
 | Machines and cabinets seen close up | `sculpt.gd` with `robot_steel.gdshader` | starforge, scrapyard_planet |
 | Simpler machines in one draw | `baked_model.gd` | starforge, scrapyard_planet |
 | Creatures with one seamless skin | `skin_mesher.gd`, `skin_shapes.gd`, `hard_mesh.gd` | kaiju_bloodlines, symbiosis |
 | Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom |
-| A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, scrapyard_planet, symbiosis |
+| A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, scrapyard_planet, symbiosis, dawn_kingdom |
 | No stall in browsers when play begins | `warm_up.gd` | bound_god, symbiosis |
 
 Slow building (a sculpted body, a large level) goes in `core/background_job.gd`.
@@ -452,6 +452,8 @@ a `unique` material when its colour or glow will change.
 **`limb_mesh.gd`**: `tube(points, sizes, side, cap_depth, square)`, a smooth
 closed tube through joints with a half-width and half-depth at each; the same
 shape is built once. `clothe` grows the sizes for a garment over it.
+`flat_tube(points, sizes, side, spans, segments)` is the cheap one for crowds and
+small parts: fewer sides, flat ends, and the caller keeps the mesh.
 **`tube_mesh.gd`**: `build(points, radii, first_normal, ..., into)` sweeps a tube
 into the same mesh again, for parts that move.
 
@@ -483,6 +485,9 @@ differ only in colour draw in one call. Under the Compatibility renderer
 every MeshInstance3D is a draw call (again per shadow split and next_pass),
 so a primitive-built room drops from thousands of draws to hundreds.
 Familiar Disaster welds its furniture, room, mess and things with it.
+`MeshWeld.merged(root, parts)` only builds the one vertex-coloured mesh and leaves
+the parts alone, for a weld to be undone: Dawn Kingdom sets its figures' parts
+aside behind it and brings them back to change their clothes.
 
 **`skin_mesher.gd`, `skin_shapes.gd`**: one continuous, bone-weighted skin over
 a list of blended shapes, sculpted at run time, so a body made of many parts

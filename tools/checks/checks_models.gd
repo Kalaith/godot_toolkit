@@ -90,6 +90,40 @@ func check_tubes_are_closed_and_rebuild_in_place():
 	])
 
 
+func check_flat_tubes_are_cheap_and_closed():
+	var spine: PackedVector3Array = [Vector3.ZERO, Vector3(0, 1, 0), Vector3(0.5, 2, 0)]
+	var radii: PackedVector2Array = [Vector2(0.2, 0.1), Vector2(0.3, 0.1), Vector2(0.1, 0.1)]
+	var data: Array = LimbMesh.flat_tube(spine, radii, Vector3.RIGHT, 2, 6).surface_get_arrays(0)
+	var straight: Array = LimbMesh.flat_tube([Vector3.ZERO, Vector3.UP], [Vector2(0.2, 0.1), Vector2(0.2, 0.1)], Vector3.RIGHT).surface_get_arrays(0)
+	return Expect.all([
+		Expect.equal((data[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, 4 * 6 * 2 + 2 * 6, "four bands of six sides and two ends"),
+		Expect.truthy(_faces_out(data), "faces point outwards"),
+		Expect.near(_bounds(straight).size.y, 1.0, 0.0001, "the ends are cut flat at the joints"),
+	])
+
+
+func check_merging_leaves_the_parts_as_they_were():
+	var root := Node3D.new()
+	var holder := Node3D.new()
+	holder.position = Vector3(0, 2, 0)
+	root.add_child(holder)
+	var low: MeshInstance3D = ModelKit.box(root, Vector3.ZERO, Vector3.ONE, Color.RED)
+	var high: MeshInstance3D = ModelKit.box(holder, Vector3.UP, Vector3.ONE, Color.BLUE)
+	var mesh: Mesh = low.mesh
+	var merged: ArrayMesh = MeshWeld.merged(root, [low, high])
+	var data: Array = merged.surface_get_arrays(0)
+	var colours: PackedColorArray = data[Mesh.ARRAY_COLOR]
+	var result: String = Expect.all([
+		Expect.equal(merged.get_surface_count(), 1, "one surface"),
+		Expect.truthy(_bounds(data).is_equal_approx(AABB(Vector3(-0.5, -0.5, -0.5), Vector3(1, 4, 1))), "each part stands where it stood"),
+		Expect.truthy(colours.has(Color.RED) and colours.has(Color.BLUE), "each part keeps its colour"),
+		Expect.truthy(low.mesh == mesh and high.get_parent() == holder, "the parts are untouched"),
+		Expect.truthy(MeshWeld.merged(root, []) == null, "nothing to hold gives nothing"),
+	])
+	root.free()
+	return result
+
+
 func check_model_kit_parts_weld_into_one_draw():
 	var root := Node3D.new()
 	ModelKit.box(root, Vector3.ZERO, Vector3.ONE, Color.RED)

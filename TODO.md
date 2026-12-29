@@ -27,17 +27,10 @@ The toolkit already has these; the games still carry their own.
   definitely_not_a_mimic and one_more_upgrade still open an off-screen window;
   run `Sync-Project.ps1` on each and commit it there.
 
-- [ ] **dawn_kingdom's character engine** (30 December 2026) has its own tubes
-  (`mesh_kit.gd` `_build_tube_mesh`, a cousin of `draw/limb_mesh.gd` with flat
-  ends) and its own welding (`part_batcher.gd`, which can be undone;
-  `draw/mesh_weld.gd` cannot). Moving over changes how people look and how they
-  are re-dressed, so compare its character gallery before and after.
-  `town_character_portrait.gd` could stand on `ui/model_stage.gd`.
-
-- [ ] **More `draw/instances.gd`**: about fifteen hand-written MultiMesh set-ups
-  remain (dawn_kingdom hedge and outskirts, dreamspire floors and town,
-  kaiju_bloodlines city and skyline, familiar_disaster firs, scrapyard_planet
-  yard). Move each when next working on it.
+- [ ] **More `draw/instances.gd`**: hand-written MultiMesh set-ups remain
+  (dreamspire floors and town, kaiju_bloodlines city, skyline and omens,
+  familiar_disaster firs, scrapyard_planet yard). Compare the copies'
+  `multimesh.buffer` before and after. Move each when next working on it.
 
 - [ ] **`core/data_files.gd`**: bound_god's and dreamspire's `data.gd` (a
   static cache of named files with lookups by id) now fit the registry:

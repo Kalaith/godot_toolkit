@@ -33,6 +33,19 @@ static func tube(points: PackedVector3Array, sizes: PackedVector2Array, side: Ve
 	return _built[key]
 
 
+## A cheaper tube for crowds and small parts, along the same spline: `spans`
+## cross-sections to each joint, `segments` sides, sizes that run straight from
+## joint to joint and flat ends. Built anew each time: keep the mesh to share it.
+static func flat_tube(points: PackedVector3Array, sizes: PackedVector2Array, side: Vector3, spans: int = 2, segments: int = 12) -> ArrayMesh:
+	var centres := PackedVector3Array()
+	var radii := PackedVector2Array()
+	_sample(points, sizes, centres, radii, spans, false)
+	var rings: Array[PackedVector3Array] = []
+	for index in centres.size():
+		rings.append(_ring(centres[index], radii[index], _frame(centres, index, side), 1.0, segments))
+	return _stitch(rings, PackedVector3Array([centres[0], centres[centres.size() - 1]]))
+
+
 static func _tube(points: PackedVector3Array, sizes: PackedVector2Array, side: Vector3, cap_depth: float, square: float) -> ArrayMesh:
 	var centres := PackedVector3Array()
 	var radii := PackedVector2Array()
@@ -64,17 +77,21 @@ static func clothe(sizes: PackedVector2Array, extra: float, extra_depth: float =
 
 # --- Construction -------------------------------------------------------------
 
-## Samples the spline through the joints, easing the sizes the same way.
-static func _sample(points: PackedVector3Array, sizes: PackedVector2Array, centres: PackedVector3Array, radii: PackedVector2Array) -> void:
+## Samples the spline through the joints, easing the sizes the same way unless
+## `ease_sizes` is off, when they run straight between joints.
+static func _sample(points: PackedVector3Array, sizes: PackedVector2Array, centres: PackedVector3Array, radii: PackedVector2Array, spans: int = RINGS_PER_SPAN, ease_sizes: bool = true) -> void:
 	var last: int = points.size() - 1
 	for span in last:
 		var before: Vector3 = points[span - 1] if span > 0 else points[0] * 2.0 - points[1]
 		var after: Vector3 = points[span + 2] if span + 2 <= last else points[last] * 2.0 - points[last - 1]
 		var size_before: Vector2 = sizes[span - 1] if span > 0 else sizes[0]
 		var size_after: Vector2 = sizes[span + 2] if span + 2 <= last else sizes[last]
-		for step in RINGS_PER_SPAN:
-			var weight: float = float(step) / float(RINGS_PER_SPAN)
+		for step in spans:
+			var weight: float = float(step) / float(spans)
 			centres.append(points[span].cubic_interpolate(points[span + 1], before, after, weight))
+			if not ease_sizes:
+				radii.append(sizes[span].lerp(sizes[span + 1], weight))
+				continue
 			var size: Vector2 = sizes[span].cubic_interpolate(sizes[span + 1], size_before, size_after, weight)
 			radii.append(Vector2(maxf(size.x, MIN_SIZE), maxf(size.y, MIN_SIZE)))
 	centres.append(points[last])
@@ -94,12 +111,15 @@ static func _frame(centres: PackedVector3Array, index: int, side: Vector3) -> Ar
 
 
 ## A cross-section: an ellipse when `power` is 1.0, squarer below it.
-static func _ring(centre: Vector3, radius: Vector2, frame: Array[Vector3], power: float = 1.0) -> PackedVector3Array:
+static func _ring(centre: Vector3, radius: Vector2, frame: Array[Vector3], power: float = 1.0, segments: int = SEGMENTS) -> PackedVector3Array:
 	var ring := PackedVector3Array()
-	for segment in SEGMENTS:
-		var angle: float = TAU * float(segment) / float(SEGMENTS)
-		var across: float = signf(cos(angle)) * pow(absf(cos(angle)), power)
-		var deep: float = signf(sin(angle)) * pow(absf(sin(angle)), power)
+	for segment in segments:
+		var angle: float = TAU * float(segment) / float(segments)
+		var across: float = cos(angle)
+		var deep: float = sin(angle)
+		if power != 1.0:
+			across = signf(across) * pow(absf(across), power)
+			deep = signf(deep) * pow(absf(deep), power)
 		ring.append(centre + frame[1] * across * radius.x + frame[2] * deep * radius.y)
 	return ring
 
@@ -115,23 +135,34 @@ static func _cap(rings: Array[PackedVector3Array], centre: Vector3, radius: Vect
 
 
 ## Joins neighbouring rings into faces, sharing each vertex so the normals run
-## smooth all the way round.
-static func _stitch(rings: Array[PackedVector3Array]) -> ArrayMesh:
+## smooth all the way round. `ends`, when given, are the middles of the first
+## and last ring, each closed with a flat fan.
+static func _stitch(rings: Array[PackedVector3Array], ends: PackedVector3Array = []) -> ArrayMesh:
+	var segments: int = rings[0].size()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ring in rings:
 		for vertex in ring:
 			tool.add_vertex(vertex)
+	for middle in ends:
+		tool.add_vertex(middle)
 	for index in rings.size() - 1:
-		var here: int = index * SEGMENTS
-		var next: int = here + SEGMENTS
-		for segment in SEGMENTS:
-			var turn: int = (segment + 1) % SEGMENTS
+		var here: int = index * segments
+		var next: int = here + segments
+		for segment in segments:
+			var turn: int = (segment + 1) % segments
 			tool.add_index(here + segment)
 			tool.add_index(next + segment)
 			tool.add_index(next + turn)
 			tool.add_index(here + segment)
 			tool.add_index(next + turn)
 			tool.add_index(here + turn)
+	if not ends.is_empty():
+		var last: int = (rings.size() - 1) * segments
+		var middle: int = last + segments
+		for segment in segments:
+			var turn: int = (segment + 1) % segments
+			for corner in [middle, segment, turn, middle + 1, last + turn, last + segment]:
+				tool.add_index(corner)
 	tool.generate_normals()
 	return tool.commit()

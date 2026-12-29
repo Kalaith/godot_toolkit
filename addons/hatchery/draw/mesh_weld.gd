@@ -28,6 +28,9 @@ extends RefCounted
 ## Normals are posed with the inverse transpose, kept at the length the
 ## part's scale gave them, so shaders that push along NORMAL (ink outlines)
 ## keep their width.
+##
+## `merged` only builds the mesh and leaves the parts alone, for a weld that
+## must be undone later (figures that change clothes).
 
 static var _baked: Dictionary = {}
 static var _signatures: Dictionary = {}
@@ -71,6 +74,57 @@ static func weld(root: Node3D, keep: Array = [], bake: Callable = Callable()) ->
 	for part in parts:
 		_remove(part["node"], root)
 	return welded
+
+
+## One surface holding every mesh in `parts` (MeshInstance3Ds at any depth under
+## `root`), posed in root's space with each part's albedo colour in its
+## vertices; null when there is nothing to hold. The parts are not touched, so
+## the caller can hide them or set their meshes aside and bring them back.
+## Give it a material that uses vertex colours as albedo. UVs are dropped.
+static func merged(root: Node3D, parts: Array) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	for part: MeshInstance3D in parts:
+		if part.mesh == null:
+			continue
+		var pose: Transform3D = _pose_under(root, part)
+		for surface in part.mesh.get_surface_count():
+			var material: StandardMaterial3D = _material_of(part, surface) as StandardMaterial3D
+			var colour: Color = material.albedo_color if material != null else Color.WHITE
+			var posed: Array = _posed_arrays({"mesh": part.mesh, "surface": surface, "transform": pose, "colour": colour})
+			var offset: int = vertices.size()
+			vertices.append_array(posed[Mesh.ARRAY_VERTEX])
+			if posed[Mesh.ARRAY_NORMAL] != null:
+				normals.append_array(posed[Mesh.ARRAY_NORMAL])
+			while normals.size() < vertices.size():
+				normals.append(Vector3.UP)
+			colours.append_array(posed[Mesh.ARRAY_COLOR])
+			for index in (posed[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				indices.append(offset + index)
+	if vertices.is_empty():
+		return null
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## Where `part` stands in `root`'s space; neither need be in the tree.
+static func _pose_under(root: Node3D, part: Node3D) -> Transform3D:
+	var pose := Transform3D.IDENTITY
+	var walker: Node = part
+	while walker != null and walker != root:
+		if walker is Node3D:
+			pose = (walker as Node3D).transform * pose
+		walker = walker.get_parent()
+	return pose
 
 
 ## Every weldable part under `node`, with its pose in `root`'s space.
@@ -156,9 +210,16 @@ static func _append_group(mesh: ArrayMesh, entries: Array) -> void:
 	tool.commit(mesh)
 
 
-## One surface of an entry as an ArrayMesh in root's space, with its colour
-## baked in when it has one.
+## One surface of an entry as an ArrayMesh in root's space.
 static func _posed(entry: Dictionary) -> ArrayMesh:
+	var posed := ArrayMesh.new()
+	posed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _posed_arrays(entry))
+	return posed
+
+
+## The arrays of one surface in root's space, with the entry's colour baked in
+## when it has one.
+static func _posed_arrays(entry: Dictionary) -> Array:
 	var source: Array = (entry["mesh"] as Mesh).surface_get_arrays(int(entry["surface"]))
 	var pose: Transform3D = entry["transform"]
 	var arrays: Array = []
@@ -181,9 +242,7 @@ static func _posed(entry: Dictionary) -> ArrayMesh:
 	# together keeps only the indexed parts' triangles.
 	var indices: Variant = source[Mesh.ARRAY_INDEX]
 	arrays[Mesh.ARRAY_INDEX] = indices if indices != null else PackedInt32Array(range(vertices.size()))
-	var posed := ArrayMesh.new()
-	posed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return posed
+	return arrays
 
 
 ## Frees a welded part, then each plain holder it leaves empty up to `root`.
