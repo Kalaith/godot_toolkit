@@ -26,6 +26,10 @@ by path; none declares a `class_name`.
 | `ui/screen_switcher.gd`, `ui/focus.gd` | `screens_controller.gd` focus/back | settings `focus_first` | `main.gd` `_swap`/`_back` |
 | `input/pointer_tap.gd` | — | `scripts/village_input.gd` | — |
 | `draw/shapes.gd` | — | `scripts/draw_shapes.gd` | map/golem drawing |
+| `draw/model_kit.gd`, `draw/ink.gdshader`, `draw/tube_mesh.gd` | — | — | — (familiar_disaster's `world/` kit and tube, and dreamspire's ink; switched over) |
+| `draw/limb_mesh.gd` | — | — | — (dreamspire `tower/figure.gd`, switched over; dawn_kingdom has a cousin) |
+| `draw/baked_model.gd`, `draw/sculpt.gd`, `draw/rounded_box.gd`, steel shaders | — | — | — (starforge and scrapyard_planet `presentation/kit/`, switched over) |
+| `draw/warm_up.gd` | `presentation/warmup.gd` (built on it) | — | — (also symbiosis) |
 | `settings/display.gd` | fullscreen toggle, UI scale | fullscreen, web exit | — |
 | `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (switched over) |
 | `settings/engine_settings.gd` | — | — | `game_settings.gd` (also personal_best, auto_resolved, dreamspire, the_last_hearth) |
@@ -381,6 +385,10 @@ Every game should use this rather than its own pause menu.
 title art over the whole screen, cover-scaled and click-through, with a dark
 gradient only on the menu side. Seven games carried the same copy.
 
+**`model_stage.gd`**: a 3D model on a page, in a world of its own on a clear
+ground. `ambient` and `lamp` light it, `show_model` swaps it, `turn_rate` turns
+it, and `frame()` moves the camera until all of it fits (or `aim` by hand).
+
 **`confirm.gd`**: asking first before something is lost. As a box,
 `setup(prompt, yes, keep)` takes controls the game has styled, `ask(opener)`
 shows it with the safe choice focused and in view, and keeping (or Esc / B)
@@ -412,6 +420,58 @@ beside an executable. The page itself stays the game's.
 
 **`shapes.gd`**: ovals, ground shadows, rings, dashed rings, polygons and
 stars, outlines, rounded rectangles, idle bob.
+
+### Building a 3D game
+
+Everything is made in code, so a new game starts from these. Pick by the look:
+
+| To make | Use | Games using it |
+| --- | --- | --- |
+| Rounded, plainly coloured rooms, props and characters | `model_kit.gd`, then `mesh_weld.gd` | familiar_disaster (dreamspire: its ink) |
+| Arms, legs, trunks, posts, cloth: smooth and still | `limb_mesh.gd` | dreamspire |
+| Tails, legs, necks that bend every frame | `tube_mesh.gd` | familiar_disaster |
+| Machines and cabinets seen close up | `sculpt.gd` with `robot_steel.gdshader` | starforge, scrapyard_planet |
+| Simpler machines in one draw | `baked_model.gd` | starforge, scrapyard_planet |
+| Creatures with one seamless skin | `skin_mesher.gd`, `skin_shapes.gd`, `hard_mesh.gd` | kaiju_bloodlines, symbiosis |
+| Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom |
+| A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, scrapyard_planet, symbiosis |
+| No stall in browsers when play begins | `warm_up.gd` | bound_god, symbiosis |
+
+Slow building (a sculpted body, a large level) goes in `core/background_job.gd`.
+Under the Compatibility renderer the number of draws is what costs, so weld,
+bake or instance anything made of many parts. Camera rigs, terrain, skies and
+walk cycles stay in the games: each was tuned to its own play.
+
+**`model_kit.gd`**: `box`, `cylinder`, `sphere`, `torus`, `prism` and `lamp`
+under a root in one line each, with materials shared by colour, `glowing` ones
+and the ink line (`ink_material(width, sink, colour)`, drawn by
+`ink.gdshader`, which sinks where a figure's own shapes meet so only the
+silhouette is inked). Pass `is_shared` to `MeshWeld.weld` as its `bake`. Ask for
+a `unique` material when its colour or glow will change.
+
+**`limb_mesh.gd`**: `tube(points, sizes, side, cap_depth, square)`, a smooth
+closed tube through joints with a half-width and half-depth at each; the same
+shape is built once. `clothe` grows the sizes for a garment over it.
+**`tube_mesh.gd`**: `build(points, radii, first_normal, ..., into)` sweeps a tube
+into the same mesh again, for parts that move.
+
+**`baked_model.gd`**: collects `box`, `strut`, `cyl`, `ring` and `bolt` pieces
+into one vertex-coloured mesh; `install(parent, name, finish)` adds it.
+**`sculpt.gd`** extends it with bevelled `plate`s and `link`s cut from an outline,
+`drum`s, `lathe`d profiles and `hose`s, wear on the bevels in UV.x, and a `frame`
+that places what follows. **`rounded_box.gd`** is the box both use; its
+`unit_mesh(size)` suits a node scaled to that size.
+
+**`robot_steel.gdshader`** is painted plating for a Sculpt model read from
+centimetres away (`grain`, `live`); **`weathered_steel.gdshader`** is rusting
+structure in world space, coloured by COLOR (`wear` 0 is new);
+**`sign_paint.gdshader`** is a stencil on such steel (`ink`, `wear`, `glow`).
+
+**`instances.gd`**: `build(mesh, places, colours, custom)` puts a copy of a mesh at
+every Transform3D in one draw.
+
+**`warm_up.gd`**: a hidden view that draws one material at a time behind the
+title. Extend it, light it as the game is lit, and give it steps with `later`.
 
 **`mesh_weld.gd`**: welds a 3D model built from many primitive meshes into a
 few: `MeshWeld.weld(root, keep, bake)` poses every plain MeshInstance3D under
