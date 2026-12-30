@@ -28,7 +28,7 @@ by path; none declares a `class_name`.
 | `draw/shapes.gd` | — | `scripts/draw_shapes.gd` | map/golem drawing |
 | `draw/model_kit.gd`, `draw/ink.gdshader`, `draw/tube_mesh.gd` | — | — | — (familiar_disaster's `world/` kit and tube, and dreamspire's ink; switched over) |
 | `draw/limb_mesh.gd` | — | — | — (dreamspire `tower/figure.gd`, and dawn_kingdom `character_engine/mesh_kit.gd`, switched over) |
-| `draw/baked_model.gd`, `draw/sculpt.gd`, `draw/rounded_box.gd`, steel shaders | — | — | — (starforge and scrapyard_planet `presentation/kit/`, switched over) |
+| `draw/baked_model.gd`, `draw/sculpt.gd`, `draw/rounded_box.gd`, steel shaders | — | — | — (starforge and hullsong `presentation/kit/`, switched over) |
 | `draw/warm_up.gd` | `presentation/warmup.gd` (built on it) | — | — (also symbiosis) |
 | `settings/display.gd` | fullscreen toggle, UI scale | fullscreen, web exit | — |
 | `settings/screen_fit.gd` | — | — | `scripts/ui/screen_fit.gd` (switched over) |
@@ -430,11 +430,11 @@ Everything is made in code, so a new game starts from these. Pick by the look:
 | Rounded, plainly coloured rooms, props and characters | `model_kit.gd`, then `mesh_weld.gd` | familiar_disaster (dreamspire: its ink) |
 | Arms, legs, trunks, posts, cloth: smooth and still | `limb_mesh.gd` | dreamspire, dawn_kingdom |
 | Tails, legs, necks that bend every frame | `tube_mesh.gd` | familiar_disaster |
-| Machines and cabinets seen close up | `sculpt.gd` with `robot_steel.gdshader` | starforge, scrapyard_planet |
-| Simpler machines in one draw | `baked_model.gd` | starforge, scrapyard_planet |
+| Machines and cabinets seen close up | `sculpt.gd` with `robot_steel.gdshader` | starforge, hullsong |
+| Simpler machines in one draw | `baked_model.gd` | starforge, hullsong |
 | Creatures with one seamless skin | `skin_mesher.gd`, `skin_shapes.gd`, `hard_mesh.gd` | kaiju_bloodlines, symbiosis |
-| Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom, dreamspire, familiar_disaster, scrapyard_planet |
-| A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, scrapyard_planet, symbiosis, dawn_kingdom |
+| Fields of grass, kerbs, crates | `instances.gd` | starforge, kaiju_bloodlines, symbiosis, dawn_kingdom, dreamspire, familiar_disaster, hullsong |
+| A model on a page: shop, bestiary, portrait | `ui/model_stage.gd` | dreamspire, hullsong, symbiosis, dawn_kingdom |
 | No stall in browsers when play begins | `warm_up.gd` | bound_god, symbiosis |
 
 Slow building (a sculpted body, a large level) goes in `core/background_job.gd`.
